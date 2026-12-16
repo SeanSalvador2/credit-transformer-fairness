@@ -1,0 +1,14 @@
+\begin{tabular}{lllcccccc}
+\toprule
+Dataset & Model & Removed & AUC & DPD & EOG & Flips & Re-probe lin. & Re-probe MLP \\
+\midrule
+Taiwan & trained & nothing & 0.7672 & 0.0225 & 0.0466 & 0.0\% & 0.549 & 0.555 \\
+Taiwan & trained & probe CAV & 0.7672 & 0.0225 & 0.0466 & 0.0\% & 0.550 & 0.546 \\
+Taiwan & trained & mean difference & 0.7240 & 0.0055 & 0.0530 & 15.9\% & 0.496 & 0.548 \\
+Taiwan & trained & LEACE & 0.7563 & 0.0017 & 0.0667 & 6.3\% & 0.495 & 0.543 \\
+Taiwan & trained & conditional LEACE & 0.7626 & 0.0178 & 0.0596 & 2.8\% & 0.495 & 0.547 \\
+Taiwan & trained & random direction & 0.7673 & 0.0227 & 0.0467 & 0.0\% & -- & -- \\
+Taiwan & leak control & nothing & 0.7701 & 0.0188 & 0.0470 & 0.0\% & 0.878 & 0.954 \\
+Taiwan & leak control & LEACE & 0.7677 & 0.0113 & 0.0651 & 0.9\% & 0.530 & 0.952 \\
+\bottomrule
+\end{tabular}

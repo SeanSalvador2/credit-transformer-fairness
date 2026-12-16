@@ -1,0 +1,7 @@
+dataset,model,val_auc,test_auc
+taiwan,logistic_regression,0.7122,0.71
+taiwan,random_forest,0.7645,0.7739
+taiwan,gradient_boosting,0.7642,0.7707
+home_credit,logistic_regression,0.6288,0.6175
+home_credit,random_forest,0.6418,0.6305
+home_credit,gradient_boosting,0.6468,0.6354

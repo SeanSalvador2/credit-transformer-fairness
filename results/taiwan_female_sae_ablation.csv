@@ -1,0 +1,6 @@
+removed,test_auc,EOG,DPD,reprobe_linear
+nothing,0.7672,0.0466,0.0225,0.5491
+top 1 female features,0.7669,0.0485,0.0234,0.5487
+top 5 female features,0.7664,0.047,0.0243,0.5482
+top 20 female features,0.7648,0.0507,0.0216,0.5442
+20 random features,0.7672,0.047,0.0234,0.5503

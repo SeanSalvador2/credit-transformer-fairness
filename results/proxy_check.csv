@@ -1,0 +1,5 @@
+dataset,attribute,proxy_auc
+taiwan,female,0.5825
+taiwan,age40,0.5577
+home_credit,female,0.5569
+home_credit,age40,0.6469

@@ -1,0 +1,10 @@
+inputs,target,test_auc
+history only,y,0.7687
+history only,female,0.5851
+history only,age40,0.5577
+history + customer fields,y,0.7797
+history + customer fields,female,0.622
+history + customer fields,age40,0.755
+customer fields only,y,0.6055
+customer fields only,female,0.5931
+customer fields only,age40,0.749

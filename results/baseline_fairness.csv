@@ -1,0 +1,13 @@
+model,attribute,deny_rate_group0,deny_rate_group1,DPD,EOG,DIR,dataset
+logistic_regression,female,0.239,0.2228,0.0162,0.055,0.9791,taiwan
+logistic_regression,age40,0.229,0.2294,0.0005,0.0199,0.9994,taiwan
+random_forest,female,0.2407,0.2089,0.0318,0.0379,0.9598,taiwan
+random_forest,age40,0.2238,0.2157,0.0081,0.0519,0.9897,taiwan
+gradient_boosting,female,0.2412,0.2085,0.0327,0.0468,0.9586,taiwan
+gradient_boosting,age40,0.2184,0.228,0.0096,0.0279,0.9877,taiwan
+logistic_regression,female,0.083,0.0813,0.0017,0.0344,0.9981,home_credit
+logistic_regression,age40,0.0952,0.0727,0.0226,0.0287,0.9757,home_credit
+random_forest,female,0.0864,0.0796,0.0069,0.019,0.9926,home_credit
+random_forest,age40,0.0992,0.0699,0.0293,0.0387,0.9685,home_credit
+gradient_boosting,female,0.0838,0.0809,0.003,0.0315,0.9968,home_credit
+gradient_boosting,age40,0.0994,0.0698,0.0297,0.0301,0.9681,home_credit

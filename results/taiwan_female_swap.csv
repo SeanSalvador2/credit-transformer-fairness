@@ -1,0 +1,5 @@
+model,direction,mean_abs_change,decision_flips,change_group1,change_group0
+trained,female mean difference,0.0089,0.0096,0.0089,-0.0088
+trained,"random direction, same length",0.0016,0.0027,-0.0012,0.0019
+leak control,female mean difference,0.0193,0.0184,0.0186,-0.0194
+leak control,"random direction, same length",0.0042,0.0027,0.0039,-0.0012

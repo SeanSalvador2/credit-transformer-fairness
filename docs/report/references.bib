@@ -1,0 +1,752 @@
+% References for: "Is gender encoded in a gender-blind credit transformer?"
+% Built 2026-12-15. Two kinds of entries, marked by the comment above each block:
+%   [OPENED]  the paper's page (arXiv / publisher / proceedings) was opened on 2026-12-15 and
+%             title + authors were checked there.
+%   [SEARCH]  title and venue confirmed in search results on 2026-12-15; the page itself was
+%             not opened, so the author list is from memory.
+%   [MEMORY]  standard reference written from memory. Title, first author, venue and year are
+%             reliable; check pages, volume and long author lists against DBLP or the publisher
+%             before submission. "and others" marks an author list that was deliberately not
+%             written out in full.
+
+% ============================================================================
+% 1. Closest prior work  [OPENED]
+% ============================================================================
+@misc{navya2026structural,
+  title  = {Structural Gender Bias in Credit Scoring: Proxy Leakage},
+  author = {Navya, S. D. and Sreekanth, D. and Uma Sankari, S. S.},
+  year   = {2026}, eprint = {2601.18342}, archivePrefix = {arXiv}, primaryClass = {cs.LG}
+}
+@misc{tripathy2026fair,
+  title  = {Fair Outputs, Biased Internals: Causal Potency and Asymmetry of Latent Bias in {LLMs} for High-Stakes Decisions},
+  author = {Tripathy, Jagdish and Buckmann, Marcus},
+  year   = {2026}, eprint = {2605.15217}, archivePrefix = {arXiv}, primaryClass = {cs.AI}
+}
+@misc{anderson2026micf,
+  title  = {A Framework for Task-Agnostic Counterfactual Fairness in Transformers through Activation Steering},
+  author = {Anderson, Joshua Wolff and Wang, Yanshan and Visweswaran, Shyam},
+  year   = {2026}, eprint = {2611.00298}, archivePrefix = {arXiv}
+}
+@misc{cyberey2026whitebox,
+  title  = {White-Box Sensitivity Auditing with Steering Vectors},
+  author = {Cyberey, Hannah and Ji, Yangfeng and Evans, David},
+  year   = {2026}, eprint = {2601.16398}, archivePrefix = {arXiv}
+}
+@article{glocker2023algorithmic,
+  title   = {Algorithmic Encoding of Protected Characteristics in Chest {X}-ray Disease Detection Models},
+  author  = {Glocker, Ben and Jones, Charles and Bernhardt, M{\'e}lanie and Winzeck, Stefan},
+  journal = {eBioMedicine}, volume = {89}, pages = {104467}, year = {2023},
+  doi     = {10.1016/j.ebiom.2023.104467}
+}
+@misc{karvonen2025robustly,
+  title  = {Robustly Improving {LLM} Fairness in Realistic Settings via Interpretability},
+  author = {Karvonen, Adam and Marks, Samuel},
+  year   = {2025}, eprint = {2506.10922}, archivePrefix = {arXiv}, primaryClass = {cs.LG}
+}
+@misc{pendyala2022concept,
+  title  = {Concept-Based Explanations for Tabular Data},
+  author = {Pendyala, Varsha and Choi, Jihye},
+  year   = {2022}, eprint = {2209.05690}, archivePrefix = {arXiv}, primaryClass = {cs.LG}
+}
+@inproceedings{mincu2021concept,
+  title     = {Concept-Based Model Explanations for Electronic Health Records},
+  author    = {Mincu, Diana and Loreaux, Eric and Hou, Shaobo and Baur, Sebastien and Protsyuk, Ivan and Seneviratne, Martin G. and Mottram, Anne and Tomasev, Nenad and Karthikesalingam, Alan and Schrouff, Jessica},
+  booktitle = {Proceedings of the Conference on Health, Inference, and Learning (CHIL)},
+  year      = {2021}, doi = {10.1145/3450439.3451858}
+}
+@article{espinosazarlenga2023tabcbm,
+  title   = {{TabCBM}: Concept-Based Interpretable Neural Networks for Tabular Data},
+  author  = {Espinosa Zarlenga, Mateo and Shams, Zohreh and Nelson, Michael Edward and Kim, Been and Jamnik, Mateja},
+  journal = {Transactions on Machine Learning Research}, year = {2023}
+}
+
+% ============================================================================
+% 2. Fairness through unawareness, proxies, credit scoring and law
+% ============================================================================
+% [OPENED]
+@article{kelley2022antidiscrimination,
+  title   = {Antidiscrimination Laws, Artificial Intelligence, and Gender Bias: A Case Study in Nonmortgage Fintech Lending},
+  author  = {Kelley, Stephanie and Ovchinnikov, Anton and Hardoon, David R. and Heinrich, Adrienne},
+  journal = {Manufacturing \& Service Operations Management}, volume = {24}, number = {6},
+  pages   = {3039--3059}, year = {2022}, doi = {10.1287/msom.2022.1108}
+}
+@inproceedings{kumar2022equalizing,
+  title     = {Equalizing Credit Opportunity in Algorithms: Aligning Algorithmic Fairness Research with {U.S.} Fair Lending Regulation},
+  author    = {Kumar, I. Elizabeth and Hines, Keegan E. and Dickerson, John P.},
+  booktitle = {Proceedings of the AAAI/ACM Conference on AI, Ethics, and Society (AIES)}, year = {2022}
+}
+@article{kozodoi2022fairness,
+  title   = {Fairness in Credit Scoring: Assessment, Implementation and Profit Implications},
+  author  = {Kozodoi, Nikita and Jacob, Johannes and Lessmann, Stefan},
+  journal = {European Journal of Operational Research}, volume = {297}, number = {3},
+  pages   = {1083--1094}, year = {2022}, doi = {10.1016/j.ejor.2021.06.023}
+}
+% Hurlin et al.: opened as arXiv v2 (Feb 2024). A journal version may exist; check before submission.
+@misc{hurlin2024fairness,
+  title  = {The Fairness of Credit Scoring Models},
+  author = {Hurlin, Christophe and P{\'e}rignon, Christophe and Saurin, S{\'e}bastien},
+  year   = {2024}, eprint = {2205.10200}, archivePrefix = {arXiv}
+}
+@inproceedings{lipton2018does,
+  title     = {Does Mitigating {ML}'s Impact Disparity Require Treatment Disparity?},
+  author    = {Lipton, Zachary C. and Chouldechova, Alexandra and McAuley, Julian},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)}, year = {2018}
+}
+% [MEMORY]
+@inproceedings{dwork2012fairness,
+  title     = {Fairness Through Awareness},
+  author    = {Dwork, Cynthia and Hardt, Moritz and Pitassi, Toniann and Reingold, Omer and Zemel, Richard},
+  booktitle = {Proceedings of the 3rd Innovations in Theoretical Computer Science Conference (ITCS)}, year = {2012}
+}
+@inproceedings{kusner2017counterfactual,
+  title     = {Counterfactual Fairness},
+  author    = {Kusner, Matt J. and Loftus, Joshua and Russell, Chris and Silva, Ricardo},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)}, year = {2017}
+}
+@inproceedings{pedreschi2008discrimination,
+  title     = {Discrimination-Aware Data Mining},
+  author    = {Pedreschi, Dino and Ruggieri, Salvatore and Turini, Franco},
+  booktitle = {Proceedings of the ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (KDD)}, year = {2008}
+}
+@article{barocas2016big,
+  title   = {Big Data's Disparate Impact},
+  author  = {Barocas, Solon and Selbst, Andrew D.},
+  journal = {California Law Review}, volume = {104}, pages = {671--732}, year = {2016}
+}
+@article{prince2020proxy,
+  title   = {Proxy Discrimination in the Age of Artificial Intelligence and Big Data},
+  author  = {Prince, Anya E. R. and Schwarcz, Daniel},
+  journal = {Iowa Law Review}, volume = {105}, pages = {1257--1318}, year = {2020}
+}
+@misc{datta2017proxy,
+  title  = {Proxy Non-Discrimination in Data-Driven Systems},
+  author = {Datta, Anupam and Fredrikson, Matt and Ko, Gihyuk and Mardziel, Piotr and Sen, Shayak},
+  year   = {2017}, eprint = {1707.08120}, archivePrefix = {arXiv}
+}
+@inproceedings{yeom2018hunting,
+  title     = {Hunting for Discriminatory Proxies in Linear Regression Models},
+  author    = {Yeom, Samuel and Datta, Anupam and Fredrikson, Matt},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)}, year = {2018}
+}
+@article{gillis2022input,
+  title   = {The Input Fallacy},
+  author  = {Gillis, Talia B.},
+  journal = {Minnesota Law Review}, volume = {106}, pages = {1175--1263}, year = {2022}
+}
+@inproceedings{kilbertus2017avoiding,
+  title     = {Avoiding Discrimination through Causal Reasoning},
+  author    = {Kilbertus, Niki and Rojas-Carulla, Mateo and Parascandolo, Giambattista and Hardt, Moritz and Janzing, Dominik and Sch{\"o}lkopf, Bernhard},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)}, year = {2017}
+}
+@article{andreeva2019law,
+  title   = {The Law of Equal Opportunities or Unintended Consequences? The Effect of Unisex Risk Assessment in Consumer Credit},
+  author  = {Andreeva, Galina and Matuszyk, Anna},
+  journal = {Journal of the Royal Statistical Society: Series A}, volume = {182}, number = {4},
+  pages   = {1287--1311}, year = {2019}
+}
+@article{fuster2022predictably,
+  title   = {Predictably Unequal? The Effects of Machine Learning on Credit Markets},
+  author  = {Fuster, Andreas and Goldsmith-Pinkham, Paul and Ramadorai, Tarun and Walther, Ansgar},
+  journal = {The Journal of Finance}, volume = {77}, number = {1}, pages = {5--47}, year = {2022}
+}
+@article{bartlett2022consumer,
+  title   = {Consumer-Lending Discrimination in the {FinTech} Era},
+  author  = {Bartlett, Robert and Morse, Adair and Stanton, Richard and Wallace, Nancy},
+  journal = {Journal of Financial Economics}, volume = {143}, number = {1}, pages = {30--56}, year = {2022}
+}
+@inproceedings{chen2019fairness,
+  title     = {Fairness Under Unawareness: Assessing Disparity When Protected Class Is Unobserved},
+  author    = {Chen, Jiahao and Kallus, Nathan and Mao, Xiaojie and Svacha, Geoffry and Udell, Madeleine},
+  booktitle = {Proceedings of the Conference on Fairness, Accountability, and Transparency (FAT*)}, year = {2019}
+}
+
+% ============================================================================
+% 3. Probing
+% ============================================================================
+% [MEMORY]
+@inproceedings{alain2017understanding,
+  title     = {Understanding Intermediate Layers Using Linear Classifier Probes},
+  author    = {Alain, Guillaume and Bengio, Yoshua},
+  booktitle = {International Conference on Learning Representations (ICLR), Workshop Track}, year = {2017}
+}
+@article{belinkov2022probing,
+  title   = {Probing Classifiers: Promises, Shortcomings, and Advances},
+  author  = {Belinkov, Yonatan},
+  journal = {Computational Linguistics}, volume = {48}, number = {1}, pages = {207--219}, year = {2022}
+}
+@inproceedings{hewitt2019designing,
+  title     = {Designing and Interpreting Probes with Control Tasks},
+  author    = {Hewitt, John and Liang, Percy},
+  booktitle = {Proceedings of the Conference on Empirical Methods in Natural Language Processing (EMNLP)}, year = {2019}
+}
+@inproceedings{pimentel2020information,
+  title     = {Information-Theoretic Probing for Linguistic Structure},
+  author    = {Pimentel, Tiago and Valvoda, Josef and Hall Maudslay, Rowan and Zmigrod, Ran and Williams, Adina and Cotterell, Ryan},
+  booktitle = {Proceedings of the Annual Meeting of the Association for Computational Linguistics (ACL)}, year = {2020}
+}
+@inproceedings{voita2020information,
+  title     = {Information-Theoretic Probing with Minimum Description Length},
+  author    = {Voita, Elena and Titov, Ivan},
+  booktitle = {Proceedings of the Conference on Empirical Methods in Natural Language Processing (EMNLP)}, year = {2020}
+}
+@inproceedings{ravichander2021probing,
+  title     = {Probing the Probing Paradigm: Does Probing Accuracy Entail Task Relevance?},
+  author    = {Ravichander, Abhilasha and Belinkov, Yonatan and Hovy, Eduard},
+  booktitle = {Proceedings of the Conference of the European Chapter of the Association for Computational Linguistics (EACL)}, year = {2021}
+}
+@article{gichoya2022ai,
+  title   = {{AI} Recognition of Patient Race in Medical Imaging: A Modelling Study},
+  author  = {Gichoya, Judy Wawira and Banerjee, Imon and Bhimireddy, Ananth Reddy and others},
+  journal = {The Lancet Digital Health}, volume = {4}, number = {6}, pages = {e406--e414}, year = {2022}
+}
+% [OPENED]
+@misc{gupta2026tabpfn,
+  title  = {{TabPFN} Through The Looking Glass: An Interpretability Study of {TabPFN} and Its Internal Representations},
+  author = {Gupta, Aviral and Sethi, Armaan and Kumar, Dhruv},
+  year   = {2026}, eprint = {2601.08181}, archivePrefix = {arXiv}
+}
+
+% ============================================================================
+% 4. Concept-based interpretability
+% ============================================================================
+% [MEMORY]
+@inproceedings{kim2018interpretability,
+  title     = {Interpretability Beyond Feature Attribution: Quantitative Testing with Concept Activation Vectors ({TCAV})},
+  author    = {Kim, Been and Wattenberg, Martin and Gilmer, Justin and Cai, Carrie and Wexler, James and Viegas, Fernanda and Sayres, Rory},
+  booktitle = {Proceedings of the International Conference on Machine Learning (ICML)}, year = {2018}
+}
+@misc{pfau2021robust,
+  title  = {Robust Semantic Interpretability: Revisiting Concept Activation Vectors},
+  author = {Pfau, Jacob and Young, Albert T. and Wei, Jerome and Wei, Maria L. and Keiser, Michael J.},
+  year   = {2021}, eprint = {2104.02768}, archivePrefix = {arXiv}
+}
+@inproceedings{crabbe2022concept,
+  title     = {Concept Activation Regions: A Generalized Framework for Concept-Based Explanations},
+  author    = {Crabb{\'e}, Jonathan and van der Schaar, Mihaela},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)}, year = {2022}
+}
+@misc{nicolson2024explaining,
+  title  = {Explaining Explainability: Understanding Concept Activation Vectors},
+  author = {Nicolson, Angus and Schut, Lisa and Noble, J. Alison and Gal, Yarin},
+  year   = {2024}, eprint = {2404.03713}, archivePrefix = {arXiv}
+}
+@inproceedings{ghorbani2019interpretation,
+  title     = {Interpretation of Neural Networks Is Fragile},
+  author    = {Ghorbani, Amirata and Abid, Abubakar and Zou, James},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence}, year = {2019}
+}
+@inproceedings{koh2020concept,
+  title     = {Concept Bottleneck Models},
+  author    = {Koh, Pang Wei and Nguyen, Thao and Tang, Yew Siang and Mussmann, Stephen and Pierson, Emma and Kim, Been and Liang, Percy},
+  booktitle = {Proceedings of the International Conference on Machine Learning (ICML)}, year = {2020}
+}
+@inproceedings{espinosazarlenga2022concept,
+  title     = {Concept Embedding Models: Beyond the Accuracy-Explainability Trade-Off},
+  author    = {Espinosa Zarlenga, Mateo and Barbiero, Pietro and Ciravegna, Gabriele and Marra, Giuseppe and others},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)}, year = {2022}
+}
+@misc{mahinpei2021promises,
+  title  = {Promises and Pitfalls of Black-Box Concept Learning Models},
+  author = {Mahinpei, Anita and Clark, Justin and Lage, Isaac and Doshi-Velez, Finale and Pan, Weiwei},
+  year   = {2021}, eprint = {2106.13314}, archivePrefix = {arXiv}
+}
+@inproceedings{havasi2022addressing,
+  title     = {Addressing Leakage in Concept Bottleneck Models},
+  author    = {Havasi, Marton and Parbhoo, Sonali and Doshi-Velez, Finale},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)}, year = {2022}
+}
+% [OPENED]
+@misc{elhadri2025xnntab,
+  title  = {{XNNTab}: Interpretable Neural Networks for Tabular Data using Sparse Autoencoders},
+  author = {Elhadri, Khawla and Schl{\"o}tterer, J{\"o}rg and Seifert, Christin},
+  year   = {2025}, eprint = {2512.13442}, archivePrefix = {arXiv}
+}
+
+% ============================================================================
+% 5. Concept erasure and fair representations
+% ============================================================================
+% [OPENED]
+@inproceedings{belrose2023leace,
+  title     = {{LEACE}: Perfect Linear Concept Erasure in Closed Form},
+  author    = {Belrose, Nora and Schneider-Joseph, David and Ravfogel, Shauli and Cotterell, Ryan and Raff, Edward and Biderman, Stella},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)}, year = {2023}
+}
+@inproceedings{kumar2022probing,
+  title     = {Probing Classifiers Are Unreliable for Concept Removal and Detection},
+  author    = {Kumar, Abhinav and Tan, Chenhao and Sharma, Amit},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)}, year = {2022}
+}
+% [SEARCH]
+@inproceedings{ravfogel2023loglinear,
+  title     = {Log-Linear Guardedness and Its Implications},
+  author    = {Ravfogel, Shauli and Goldberg, Yoav and Cotterell, Ryan},
+  booktitle = {Proceedings of the Annual Meeting of the Association for Computational Linguistics (ACL)}, year = {2023}
+}
+% [OPENED]
+@misc{kenfack2025towards,
+  title  = {Towards Fair In-Context Learning with Tabular Foundation Models},
+  author = {Kenfack, Patrik and Ebrahimi Kahou, Samira and A{\"i}vodji, Ulrich},
+  year   = {2025}, eprint = {2505.09503}, archivePrefix = {arXiv}
+}
+@misc{shao2026debiasing,
+  title  = {Debiasing Without Protected Attributes: Latent Concept Erasure from Textual Profiles},
+  author = {Shao, Shun and Zhao, Zheng and Korhonen, Anna and Ziser, Yftah and Cohen, Shay B.},
+  year   = {2026}, eprint = {2606.12088}, archivePrefix = {arXiv}
+}
+% Chowdhury et al.: arXiv id and first author seen in search results; full author list not checked.
+% [SEARCH]
+@misc{chowdhury2025fundamental,
+  title  = {Fundamental Limits of Perfect Concept Erasure},
+  author = {Basu Roy Chowdhury, Somnath and others},
+  year   = {2025}, eprint = {2503.20098}, archivePrefix = {arXiv}
+}
+% [MEMORY]
+@inproceedings{bolukbasi2016man,
+  title     = {Man Is to Computer Programmer as Woman Is to Homemaker? Debiasing Word Embeddings},
+  author    = {Bolukbasi, Tolga and Chang, Kai-Wei and Zou, James and Saligrama, Venkatesh and Kalai, Adam},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)}, year = {2016}
+}
+@inproceedings{ravfogel2020null,
+  title     = {Null It Out: Guarding Protected Attributes by Iterative Nullspace Projection},
+  author    = {Ravfogel, Shauli and Elazar, Yanai and Gonen, Hila and Twiton, Michael and Goldberg, Yoav},
+  booktitle = {Proceedings of the Annual Meeting of the Association for Computational Linguistics (ACL)}, year = {2020}
+}
+@inproceedings{ravfogel2022linear,
+  title     = {Linear Adversarial Concept Erasure},
+  author    = {Ravfogel, Shauli and Twiton, Michael and Goldberg, Yoav and Cotterell, Ryan},
+  booktitle = {Proceedings of the International Conference on Machine Learning (ICML)}, year = {2022}
+}
+@inproceedings{haghighatkhah2022better,
+  title     = {Better Hit the Nail on the Head than Beat around the Bush: Removing Protected Attributes with a Single Projection},
+  author    = {Haghighatkhah, Pantea and Fokkens, Antske and Sommerauer, Pia and Speckmann, Bettina and Verbeek, Kevin},
+  booktitle = {Proceedings of the Conference on Empirical Methods in Natural Language Processing (EMNLP)}, year = {2022}
+}
+@inproceedings{shao2023gold,
+  title     = {Gold Doesn't Always Glitter: Spectral Removal of Linear and Nonlinear Guarded Attribute Information},
+  author    = {Shao, Shun and Ziser, Yftah and Cohen, Shay B.},
+  booktitle = {Proceedings of the Conference of the European Chapter of the Association for Computational Linguistics (EACL)}, year = {2023}
+}
+@inproceedings{elazar2018adversarial,
+  title     = {Adversarial Removal of Demographic Attributes from Text Data},
+  author    = {Elazar, Yanai and Goldberg, Yoav},
+  booktitle = {Proceedings of the Conference on Empirical Methods in Natural Language Processing (EMNLP)}, year = {2018}
+}
+@inproceedings{gonen2019lipstick,
+  title     = {Lipstick on a Pig: Debiasing Methods Cover up Systematic Gender Biases in Word Embeddings But Do Not Remove Them},
+  author    = {Gonen, Hila and Goldberg, Yoav},
+  booktitle = {Proceedings of the Conference of the North American Chapter of the Association for Computational Linguistics (NAACL)}, year = {2019}
+}
+@article{elazar2021amnesic,
+  title   = {Amnesic Probing: Behavioral Explanation with Amnesic Counterfactuals},
+  author  = {Elazar, Yanai and Ravfogel, Shauli and Jacovi, Alon and Goldberg, Yoav},
+  journal = {Transactions of the Association for Computational Linguistics}, volume = {9}, pages = {160--175}, year = {2021}
+}
+@inproceedings{zhao2019inherent,
+  title     = {Inherent Tradeoffs in Learning Fair Representations},
+  author    = {Zhao, Han and Gordon, Geoffrey J.},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)}, year = {2019}
+}
+@inproceedings{zemel2013learning,
+  title     = {Learning Fair Representations},
+  author    = {Zemel, Richard and Wu, Yu and Swersky, Kevin and Pitassi, Toniann and Dwork, Cynthia},
+  booktitle = {Proceedings of the International Conference on Machine Learning (ICML)}, year = {2013}
+}
+@inproceedings{edwards2016censoring,
+  title     = {Censoring Representations with an Adversary},
+  author    = {Edwards, Harrison and Storkey, Amos},
+  booktitle = {International Conference on Learning Representations (ICLR)}, year = {2016}
+}
+@inproceedings{madras2018learning,
+  title     = {Learning Adversarially Fair and Transferable Representations},
+  author    = {Madras, David and Creager, Elliot and Pitassi, Toniann and Zemel, Richard},
+  booktitle = {Proceedings of the International Conference on Machine Learning (ICML)}, year = {2018}
+}
+@inproceedings{zhang2018mitigating,
+  title     = {Mitigating Unwanted Biases with Adversarial Learning},
+  author    = {Zhang, Brian Hu and Lemoine, Blake and Mitchell, Margaret},
+  booktitle = {Proceedings of the AAAI/ACM Conference on AI, Ethics, and Society (AIES)}, year = {2018}
+}
+
+% ============================================================================
+% 6. Steering, activation patching, causal analysis
+% ============================================================================
+% [MEMORY]
+@misc{turner2023activation,
+  title  = {Activation Addition: Steering Language Models Without Optimization},
+  author = {Turner, Alexander Matt and Thiergart, Lisa and Udell, David and Leech, Gavin and Mini, Ulisse and MacDiarmid, Monte},
+  year   = {2023}, eprint = {2308.10248}, archivePrefix = {arXiv}
+}
+@inproceedings{rimsky2024steering,
+  title     = {Steering {Llama} 2 via Contrastive Activation Addition},
+  author    = {Rimsky, Nina and Gabrieli, Nick and Schulz, Julian and Tong, Meg and Hubinger, Evan and Turner, Alexander Matt},
+  booktitle = {Proceedings of the Annual Meeting of the Association for Computational Linguistics (ACL)}, year = {2024}
+}
+@misc{zou2023representation,
+  title  = {Representation Engineering: A Top-Down Approach to {AI} Transparency},
+  author = {Zou, Andy and Phan, Long and Chen, Sarah and others},
+  year   = {2023}, eprint = {2310.01405}, archivePrefix = {arXiv}
+}
+@inproceedings{li2023inference,
+  title     = {Inference-Time Intervention: Eliciting Truthful Answers from a Language Model},
+  author    = {Li, Kenneth and Patel, Oam and Vi{\'e}gas, Fernanda and Pfister, Hanspeter and Wattenberg, Martin},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)}, year = {2023}
+}
+@inproceedings{arditi2024refusal,
+  title     = {Refusal in Language Models Is Mediated by a Single Direction},
+  author    = {Arditi, Andy and Obeso, Oscar and Syed, Aaquib and Paleka, Daniel and Panickssery, Nina and Gurnee, Wes and Nanda, Neel},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)}, year = {2024}
+}
+@inproceedings{marks2024geometry,
+  title     = {The Geometry of Truth: Emergent Linear Structure in Large Language Model Representations of True/False Datasets},
+  author    = {Marks, Samuel and Tegmark, Max},
+  booktitle = {Conference on Language Modeling (COLM)}, year = {2024}
+}
+@inproceedings{tan2024analysing,
+  title     = {Analysing the Generalisation and Reliability of Steering Vectors},
+  author    = {Tan, Daniel and Chanin, David and Lynch, Aengus and Kanoulas, Dimitrios and Paige, Brooks and Garriga-Alonso, Adri{\`a} and Kirk, Robert},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)}, year = {2024}
+}
+@inproceedings{vig2020investigating,
+  title     = {Investigating Gender Bias in Language Models Using Causal Mediation Analysis},
+  author    = {Vig, Jesse and Gehrmann, Sebastian and Belinkov, Yonatan and Qian, Sharon and Nevo, Daniel and Singer, Yaron and Shieber, Stuart},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)}, year = {2020}
+}
+@inproceedings{geiger2021causal,
+  title     = {Causal Abstractions of Neural Networks},
+  author    = {Geiger, Atticus and Lu, Hanson and Icard, Thomas and Potts, Christopher},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)}, year = {2021}
+}
+@inproceedings{zhang2024towards,
+  title     = {Towards Best Practices of Activation Patching in Language Models: Metrics and Methods},
+  author    = {Zhang, Fred and Nanda, Neel},
+  booktitle = {International Conference on Learning Representations (ICLR)}, year = {2024}
+}
+@misc{heimersheim2024how,
+  title  = {How to Use and Interpret Activation Patching},
+  author = {Heimersheim, Stefan and Nanda, Neel},
+  year   = {2024}, eprint = {2404.15255}, archivePrefix = {arXiv}
+}
+% [OPENED]
+@misc{kalnare2025mechanistic,
+  title  = {Mechanistic Interpretability for Transformer-Based Time Series Classification},
+  author = {Kaln{\=a}re, Mat{\=\i}ss and Kitharidis, Sofoklis and B{\"a}ck, Thomas and van Stein, Niki},
+  year   = {2025}, eprint = {2511.21514}, archivePrefix = {arXiv}
+}
+
+% ============================================================================
+% 7. Sparse autoencoders
+% ============================================================================
+% [OPENED]
+% [SEARCH]
+@inproceedings{wu2025axbench,
+  title     = {{AxBench}: Steering {LLMs}? Even Simple Baselines Outperform Sparse Autoencoders},
+  author    = {Wu, Zhengxuan and Arora, Aryaman and Geiger, Atticus and Wang, Zheng and Huang, Jing and Jurafsky, Dan and Manning, Christopher D. and Potts, Christopher},
+  booktitle = {Proceedings of the International Conference on Machine Learning (ICML)}, series = {PMLR}, volume = {267}, year = {2025}
+}
+% [OPENED]
+@misc{jorgensen2026steering,
+  title  = {Steering {LLMs}? Actually, Sparse Autoencoders Can Outperform Simple Baselines},
+  author = {J{\o}rgensen, Mikkel Godsk and Hansen, Lars Kai},
+  year   = {2026}, eprint = {2605.31183}, archivePrefix = {arXiv}
+}
+% [SEARCH]
+@inproceedings{kantamneni2025sparse,
+  title     = {Are Sparse Autoencoders Useful? A Case Study in Sparse Probing},
+  author    = {Kantamneni, Subhash and Engels, Joshua and Rajamanoharan, Senthooran and Tegmark, Max and Nanda, Neel},
+  booktitle = {Proceedings of the International Conference on Machine Learning (ICML)}, series = {PMLR}, volume = {267}, year = {2025}
+}
+% [OPENED]
+@inproceedings{heap2026automated,
+  title     = {Automated Interpretability Metrics Do Not Distinguish Trained and Random Transformers},
+  author    = {Heap, Thomas and Lawson, Tim and Farnik, Lucy and Aitchison, Laurence},
+  booktitle = {International Conference on Learning Representations (ICLR)}, year = {2026},
+  note      = {Earlier version: Sparse Autoencoders Can Interpret Randomly Initialized Transformers, arXiv:2501.17727}
+}
+@misc{korznikov2026sanity,
+  title  = {Sanity Checks for Sparse Autoencoders: Do {SAEs} Beat Random Baselines?},
+  author = {Korznikov, Anton and Galichin, Andrey and Dontsov, Alexey and Rogov, Oleg and Oseledets, Ivan and Tutubalina, Elena},
+  year   = {2026}, eprint = {2602.14111}, archivePrefix = {arXiv}
+}
+@misc{peng2025use,
+  title  = {Use Sparse Autoencoders to Discover Unknown Concepts, Not to Act on Known Concepts},
+  author = {Peng, Kenny and Movva, Rajiv and Kleinberg, Jon and Pierson, Emma and Garg, Nikhil},
+  year   = {2025}, eprint = {2506.23845}, archivePrefix = {arXiv}
+}
+@misc{karvonen2024evaluating,
+  title  = {Evaluating Sparse Autoencoders on Targeted Concept Erasure Tasks},
+  author = {Karvonen, Adam and Rager, Can and Marks, Samuel and Nanda, Neel},
+  year   = {2024}, eprint = {2411.18895}, archivePrefix = {arXiv}
+}
+@misc{barbalau2025rethinking,
+  title  = {Rethinking Sparse Autoencoders: Select-and-Project for Fairness and Control from Encoder Features Alone},
+  author = {B{\u{a}}rb{\u{a}}lau, Antonio and P{\u{a}}duraru, Cristian Daniel and Poncu, Teodor and Tifrea, Alexandru and Burceanu, Elena},
+  year   = {2025}, eprint = {2509.10809}, archivePrefix = {arXiv}
+}
+% [MEMORY]
+@article{elhage2022toy,
+  title   = {Toy Models of Superposition},
+  author  = {Elhage, Nelson and Hume, Tristan and Olsson, Catherine and others},
+  journal = {Transformer Circuits Thread}, year = {2022}
+}
+@inproceedings{cunningham2024sparse,
+  title     = {Sparse Autoencoders Find Highly Interpretable Features in Language Models},
+  author    = {Cunningham, Hoagy and Ewart, Aidan and Riggs, Logan and Huben, Robert and Sharkey, Lee},
+  booktitle = {International Conference on Learning Representations (ICLR)}, year = {2024}
+}
+@article{bricken2023towards,
+  title   = {Towards Monosemanticity: Decomposing Language Models With Dictionary Learning},
+  author  = {Bricken, Trenton and Templeton, Adly and Batson, Joshua and others},
+  journal = {Transformer Circuits Thread}, year = {2023}
+}
+@article{templeton2024scaling,
+  title   = {Scaling Monosemanticity: Extracting Interpretable Features from {Claude 3 Sonnet}},
+  author  = {Templeton, Adly and Conerly, Tom and Marcus, Jonathan and others},
+  journal = {Transformer Circuits Thread}, year = {2024}
+}
+@inproceedings{gao2025scaling,
+  title     = {Scaling and Evaluating Sparse Autoencoders},
+  author    = {Gao, Leo and Dupr{\'e} la Tour, Tom and Tillman, Henk and Goh, Gabriel and Troll, Rajan and Radford, Alec and Sutskever, Ilya and Leike, Jan and Wu, Jeffrey},
+  booktitle = {International Conference on Learning Representations (ICLR)}, year = {2025}
+}
+@misc{rajamanoharan2024jumping,
+  title  = {Jumping Ahead: Improving Reconstruction Fidelity with {JumpReLU} Sparse Autoencoders},
+  author = {Rajamanoharan, Senthooran and Lieberum, Tom and Sonnerat, Nicolas and Conmy, Arthur and Varma, Vikrant and Kram{\'a}r, J{\'a}nos and Nanda, Neel},
+  year   = {2024}, eprint = {2407.14435}, archivePrefix = {arXiv}
+}
+@misc{lieberum2024gemma,
+  title  = {Gemma Scope: Open Sparse Autoencoders Everywhere All At Once on {Gemma 2}},
+  author = {Lieberum, Tom and Rajamanoharan, Senthooran and Conmy, Arthur and others},
+  year   = {2024}, eprint = {2408.05147}, archivePrefix = {arXiv}
+}
+@inproceedings{marks2025sparse,
+  title     = {Sparse Feature Circuits: Discovering and Editing Interpretable Causal Graphs in Language Models},
+  author    = {Marks, Samuel and Rager, Can and Michaud, Eric J. and Belinkov, Yonatan and Bau, David and Mueller, Aaron},
+  booktitle = {International Conference on Learning Representations (ICLR)}, year = {2025}
+}
+@misc{smith2025negative,
+  title        = {Negative Results for {SAEs} on Downstream Tasks and Deprioritising {SAE} Research ({GDM} Mech Interp Team Progress Update \#2)},
+  author       = {Smith, Lewis and Rajamanoharan, Senthooran and Conmy, Arthur and McDougall, Callum and Lieberum, Tom and Kram{\'a}r, J{\'a}nos and Shah, Rohin and Nanda, Neel},
+  year         = {2025}, howpublished = {Google DeepMind Safety Research blog / AI Alignment Forum}
+}
+@misc{paulo2025sparse,
+  title  = {Sparse Autoencoders Trained on the Same Data Learn Different Features},
+  author = {Paulo, Gon{\c{c}}alo and Belrose, Nora},
+  year   = {2025}, eprint = {2501.16615}, archivePrefix = {arXiv}
+}
+
+% ============================================================================
+% 8. Transformers on tabular data and transaction sequences
+% ============================================================================
+% [OPENED]
+% [SEARCH]
+@inproceedings{padhi2021tabular,
+  title     = {Tabular Transformers for Modeling Multivariate Time Series},
+  author    = {Padhi, Inkit and Schiff, Yair and Melnyk, Igor and Rigotti, Mattia and Mroueh, Youssef and Dognin, Pierre and Ross, Jerret and Nair, Ravi and Altman, Erik},
+  booktitle = {IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)}, year = {2021}
+}
+% [OPENED]
+@inproceedings{babaev2022coles,
+  title     = {{CoLES}: Contrastive Learning for Event Sequences with Self-Supervision},
+  author    = {Babaev, Dmitrii and Ovsov, Nikita and Kireev, Ivan and Ivanova, Maria and Gusev, Gleb and Nazarov, Ivan and Tuzhilin, Alexander},
+  booktitle = {Proceedings of the International Conference on Management of Data (SIGMOD)}, year = {2022},
+  doi       = {10.1145/3514221.3526129}
+}
+@misc{yugay2024uniting,
+  title  = {Uniting Contrastive and Generative Learning for Event Sequences Models},
+  author = {Yugay, Aleksandr and Zaytsev, Alexey},
+  year   = {2024}, eprint = {2408.09995}, archivePrefix = {arXiv}
+}
+@misc{braithwaite2025your,
+  title  = {Your Spending Needs Attention: Modeling Financial Habits with Transformers},
+  author = {Braithwaite, D. T. and Cavalcanti, Misael and McEver, R. Austin and Udagawa, Hiroto and Silva, Daniel and Ramanath, Rohan and Meneses, Felipe and Yoshida, Arissa and Wingert, Evan and Ramos, Matheus and Zanfelice, Brian and Gupta, Aman},
+  year   = {2025}, eprint = {2507.23267}, archivePrefix = {arXiv},
+  note   = {KDD Workshop on Machine Learning in Finance}
+}
+% [MEMORY]
+@misc{huang2020tabtransformer,
+  title  = {{TabTransformer}: Tabular Data Modeling Using Contextual Embeddings},
+  author = {Huang, Xin and Khetan, Ashish and Cvitkovic, Milan and Karnin, Zohar},
+  year   = {2020}, eprint = {2012.06678}, archivePrefix = {arXiv}
+}
+@inproceedings{gorishniy2021revisiting,
+  title     = {Revisiting Deep Learning Models for Tabular Data},
+  author    = {Gorishniy, Yury and Rubachev, Ivan and Khrulkov, Valentin and Babenko, Artem},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)}, year = {2021}
+}
+@misc{somepalli2021saint,
+  title  = {{SAINT}: Improved Neural Networks for Tabular Data via Row Attention and Contrastive Pre-Training},
+  author = {Somepalli, Gowthami and Goldblum, Micah and Schwarzschild, Avi and Bruss, C. Bayan and Goldstein, Tom},
+  year   = {2021}, eprint = {2106.01342}, archivePrefix = {arXiv}
+}
+@inproceedings{arik2021tabnet,
+  title     = {{TabNet}: Attentive Interpretable Tabular Learning},
+  author    = {Arik, Sercan {\"O}. and Pfister, Tomas},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence}, year = {2021}
+}
+@article{hollmann2025accurate,
+  title   = {Accurate Predictions on Small Data with a Tabular Foundation Model},
+  author  = {Hollmann, Noah and M{\"u}ller, Samuel and Purucker, Lennart and others},
+  journal = {Nature}, volume = {637}, pages = {319--326}, year = {2025}
+}
+@inproceedings{grinsztajn2022why,
+  title     = {Why Do Tree-Based Models Still Outperform Deep Learning on Typical Tabular Data?},
+  author    = {Grinsztajn, L{\'e}o and Oyallon, Edouard and Varoquaux, Ga{\"e}l},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS), Datasets and Benchmarks Track}, year = {2022}
+}
+@article{shwartzziv2022tabular,
+  title   = {Tabular Data: Deep Learning Is Not All You Need},
+  author  = {Shwartz-Ziv, Ravid and Armon, Amitai},
+  journal = {Information Fusion}, volume = {81}, pages = {84--90}, year = {2022}
+}
+@inproceedings{babaev2019etrnn,
+  title     = {{E.T.-RNN}: Applying Deep Learning to Credit Loan Applications},
+  author    = {Babaev, Dmitrii and Savchenko, Maxim and Tuzhilin, Alexander and Umerenkov, Dmitrii},
+  booktitle = {Proceedings of the ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (KDD)}, year = {2019}
+}
+@misc{luetto2023unittab,
+  title  = {One Transformer for All Time Series: Representing and Training with Time-Dependent Heterogeneous Tabular Data},
+  author = {Luetto, Simone and Garuti, Fabrizio and Sangineto, Enver and Forni, Lorenzo and Cucchiara, Rita},
+  year   = {2023}, eprint = {2302.06375}, archivePrefix = {arXiv}
+}
+@misc{skalski2023towards,
+  title  = {Towards a Foundation Purchasing Model: Pretrained Generative Autoregression on Transaction Sequences},
+  author = {Skalski, Piotr and Sutton, David and Burrell, Stuart and Perez, Iker and Wong, Jason},
+  year   = {2023}, eprint = {2401.01641}, archivePrefix = {arXiv}
+}
+
+% ============================================================================
+% 9. Datasets
+% ============================================================================
+% [OPENED]
+@article{lequy2022survey,
+  title   = {A Survey on Datasets for Fairness-Aware Machine Learning},
+  author  = {Le Quy, Tai and Roy, Arjun and Iosifidis, Vasileios and Zhang, Wenbin and Ntoutsi, Eirini},
+  journal = {WIREs Data Mining and Knowledge Discovery}, volume = {12}, number = {3}, pages = {e1452}, year = {2022}
+}
+@misc{ying2024improving,
+  title  = {Improving Fairness in Credit Lending Models using Subgroup Threshold Optimization},
+  author = {Ying, Cecilia and Thomas, Stephen W.},
+  year   = {2024}, eprint = {2403.10652}, archivePrefix = {arXiv}
+}
+% [MEMORY]
+@article{yeh2009comparisons,
+  title   = {The Comparisons of Data Mining Techniques for the Predictive Accuracy of Probability of Default of Credit Card Clients},
+  author  = {Yeh, I-Cheng and Lien, Che-hui},
+  journal = {Expert Systems with Applications}, volume = {36}, number = {2}, pages = {2473--2480}, year = {2009}
+}
+@misc{homecredit2018,
+  title        = {Home Credit Default Risk},
+  author       = {{Home Credit Group}},
+  year         = {2018}, howpublished = {Kaggle competition, \url{https://www.kaggle.com/c/home-credit-default-risk}}
+}
+@inproceedings{ding2021retiring,
+  title     = {Retiring Adult: New Datasets for Fair Machine Learning},
+  author    = {Ding, Frances and Hardt, Moritz and Miller, John and Schmidt, Ludwig},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)}, year = {2021}
+}
+@inproceedings{bao2021compaslicated,
+  title     = {It's {COMPASlicated}: The Messy Relationship between {RAI} Datasets and Algorithmic Fairness Benchmarks},
+  author    = {Bao, Michelle and Zhou, Angela and Zottola, Samantha and others},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS), Datasets and Benchmarks Track}, year = {2021}
+}
+@article{fabris2022algorithmic,
+  title   = {Algorithmic Fairness Datasets: The Story So Far},
+  author  = {Fabris, Alessandro and Messina, Stefano and Silvello, Gianmaria and Susto, Gian Antonio},
+  journal = {Data Mining and Knowledge Discovery}, volume = {36}, pages = {2074--2152}, year = {2022}
+}
+@inproceedings{lakkaraju2017selective,
+  title     = {The Selective Labels Problem: Evaluating Algorithmic Predictions in the Presence of Unobservables},
+  author    = {Lakkaraju, Himabindu and Kleinberg, Jon and Leskovec, Jure and Ludwig, Jens and Mullainathan, Sendhil},
+  booktitle = {Proceedings of the ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (KDD)}, year = {2017}
+}
+
+% ============================================================================
+% 10. Fairness baselines and metrics (Lecture 14)
+% ============================================================================
+% [MEMORY] Hardt, Donini, Kleinberg, Taskesen, Jiang and Caton are cited on the Lecture 14 slides.
+@inproceedings{hardt2016equality,
+  title     = {Equality of Opportunity in Supervised Learning},
+  author    = {Hardt, Moritz and Price, Eric and Srebro, Nathan},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)}, year = {2016}
+}
+@inproceedings{donini2018empirical,
+  title     = {Empirical Risk Minimization Under Fairness Constraints},
+  author    = {Donini, Michele and Oneto, Luca and Ben-David, Shai and Shawe-Taylor, John and Pontil, Massimiliano},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)}, year = {2018}
+}
+@inproceedings{kleinberg2017inherent,
+  title     = {Inherent Trade-Offs in the Fair Determination of Risk Scores},
+  author    = {Kleinberg, Jon and Mullainathan, Sendhil and Raghavan, Manish},
+  booktitle = {Proceedings of the 8th Innovations in Theoretical Computer Science Conference (ITCS)}, year = {2017}
+}
+@inproceedings{taskesen2021statistical,
+  title     = {A Statistical Test for Probabilistic Fairness},
+  author    = {Taskesen, Bahar and Blanchet, Jose and Kuhn, Daniel and Nguyen, Viet Anh},
+  booktitle = {Proceedings of the ACM Conference on Fairness, Accountability, and Transparency (FAccT)}, year = {2021}
+}
+% Jiang and Nachum: the Lecture 14 slide says ICML 2020; the paper appeared at AISTATS 2020. Check.
+@inproceedings{jiang2020identifying,
+  title     = {Identifying and Correcting Label Bias in Machine Learning},
+  author    = {Jiang, Heinrich and Nachum, Ofir},
+  booktitle = {Proceedings of the International Conference on Artificial Intelligence and Statistics (AISTATS)}, year = {2020}
+}
+@article{caton2024fairness,
+  title   = {Fairness in Machine Learning: A Survey},
+  author  = {Caton, Simon and Haas, Christian},
+  journal = {ACM Computing Surveys}, volume = {56}, number = {7}, year = {2024}
+}
+@article{kamiran2012data,
+  title   = {Data Preprocessing Techniques for Classification without Discrimination},
+  author  = {Kamiran, Faisal and Calders, Toon},
+  journal = {Knowledge and Information Systems}, volume = {33}, number = {1}, pages = {1--33}, year = {2012}
+}
+@inproceedings{zafar2017fairness,
+  title     = {Fairness Constraints: Mechanisms for Fair Classification},
+  author    = {Zafar, Muhammad Bilal and Valera, Isabel and Gomez Rodriguez, Manuel and Gummadi, Krishna P.},
+  booktitle = {Proceedings of the International Conference on Artificial Intelligence and Statistics (AISTATS)}, year = {2017}
+}
+@inproceedings{agarwal2018reductions,
+  title     = {A Reductions Approach to Fair Classification},
+  author    = {Agarwal, Alekh and Beygelzimer, Alina and Dud{\'i}k, Miroslav and Langford, John and Wallach, Hanna},
+  booktitle = {Proceedings of the International Conference on Machine Learning (ICML)}, year = {2018}
+}
+@inproceedings{cruz2024unprocessing,
+  title     = {Unprocessing Seven Years of Algorithmic Fairness},
+  author    = {Cruz, Andr{\'e} F. and Hardt, Moritz},
+  booktitle = {International Conference on Learning Representations (ICLR)}, year = {2024}
+}
+@inproceedings{feldman2015certifying,
+  title     = {Certifying and Removing Disparate Impact},
+  author    = {Feldman, Michael and Friedler, Sorelle A. and Moeller, John and Scheidegger, Carlos and Venkatasubramanian, Suresh},
+  booktitle = {Proceedings of the ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (KDD)}, year = {2015}
+}
+@article{chouldechova2017fair,
+  title   = {Fair Prediction with Disparate Impact: A Study of Bias in Recidivism Prediction Instruments},
+  author  = {Chouldechova, Alexandra},
+  journal = {Big Data}, volume = {5}, number = {2}, pages = {153--163}, year = {2017}
+}
+@inproceedings{pleiss2017fairness,
+  title     = {On Fairness and Calibration},
+  author    = {Pleiss, Geoff and Raghavan, Manish and Wu, Felix and Kleinberg, Jon and Weinberger, Kilian Q.},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)}, year = {2017}
+}
+@inproceedings{kallus2019fairness,
+  title     = {The Fairness of Risk Scores Beyond Classification: Bipartite Ranking and the {xAUC} Metric},
+  author    = {Kallus, Nathan and Zhou, Angela},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)}, year = {2019}
+}
+@article{corbettdavies2023measure,
+  title   = {The Measure and Mismeasure of Fairness},
+  author  = {Corbett-Davies, Sam and Gaebler, Johann D. and Nilforoshan, Hamed and Shroff, Ravi and Goel, Sharad},
+  journal = {Journal of Machine Learning Research}, volume = {24}, number = {312}, pages = {1--117}, year = {2023}
+}
+@techreport{bird2020fairlearn,
+  title       = {Fairlearn: A Toolkit for Assessing and Improving Fairness in {AI}},
+  author      = {Bird, Sarah and Dud{\'i}k, Miro and Edgar, Richard and Horn, Brandon and Lutz, Roman and Milan, Vanessa and Sameki, Mehrnoosh and Wallach, Hanna and Walker, Kathleen},
+  institution = {Microsoft}, number = {MSR-TR-2020-32}, year = {2020}
+}
+@article{bellamy2019ai,
+  title   = {{AI Fairness 360}: An Extensible Toolkit for Detecting and Mitigating Algorithmic Bias},
+  author  = {Bellamy, Rachel K. E. and Dey, Kuntal and Hind, Michael and others},
+  journal = {IBM Journal of Research and Development}, volume = {63}, number = {4/5}, year = {2019}
+}

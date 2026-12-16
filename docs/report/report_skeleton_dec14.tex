@@ -1,0 +1,130 @@
+\documentclass{article}
+
+% Same template as the proposal. If Canvas asks for a different one (e.g. ICML), swap this line and the .sty file.
+\usepackage[preprint]{neurips_2026}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts,amsmath}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\setlist{nosep, leftmargin=*}
+
+% red placeholder: every \todo must be gone before submitting
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+% figures are read straight from the results folder
+\graphicspath{{../../results/figures/}}
+
+\title{Do Credit Transformers Rebuild Gender?\\ Probing and Steering Protected Attributes in Credit-History Models}
+
+\author{%
+  Sean Salvador \\
+  Yale University \\
+  CPSC 4710/5710 Trustworthy Deep Learning, Final Report \\
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\todo{Write last. 5--7 sentences: (1) setting: credit transformers never see gender but could rebuild it; (2) what we did: probes, TCAV, removal/steering, SAE on two datasets with floor, ceiling and known-answer controls; (3) is gender encoded? one number vs.\ floor and ceiling; (4) is it used? removal vs.\ random direction; (5) cost and comparison with Lecture 14 methods; (6) one-line takeaway.}
+\end{abstract}
+
+\section{Introduction}
+% Reuse your problem definition from the proposal (your own words), shortened to about 3 paragraphs.
+\todo{Paragraph 1: banks are moving to sequence models on raw payment histories \citep{padhi2021tabular,babaev2022coles}. Paragraph 2: sex cannot be used in credit decisions, so it is left out of the inputs; leaving an attribute out does not stop a model from rebuilding it (L14 p26) \citep{hardt2016equality}. Paragraph 3: the three questions: encoded, sensitive, used and at what cost.}
+
+\paragraph{Contributions.}
+\begin{itemize}
+  \item An audit of a credit-history transformer for a protected attribute that goes from \emph{encoded} (probes) to \emph{sensitive} (TCAV) to \emph{used} (removal and steering), on two public datasets.
+  \item Controls that make either outcome interpretable: an untrained copy (floor), the same architecture trained on the attribute (ceiling), a twin model given the attribute (known-answer test), and random directions.
+  \item A comparison of removal methods inside the model (probe-direction projection, mean-difference projection, LEACE, label-conditional LEACE) and against standard fairness mitigations, with uncertainty on every fairness number.
+\end{itemize}
+\todo{Add one sentence stating the main finding once results are in.}
+
+\section{Related work}
+% Sources and one-line summaries: docs/literature/literature_review_short.md (section 3 lists the closest papers).
+\paragraph{Sequence models for credit.} \todo{TabFormer \citep{padhi2021tabular}, CoLES \citep{babaev2022coles}; trees still match deep models on tabular data \citep{grinsztajn2022why}, so a transformer within 0.02 AUC of boosted trees is the expected outcome.}
+\paragraph{Fairness in credit.} \todo{Equalized odds \citep{hardt2016equality}; proxy leakage on the Taiwan data at the input level \citep{navya2026structural}; few fairness tests reject on Taiwan once gender is excluded \citep{hurlin2024fairness}; group thresholds use sex at decision time \citep{kumar2022equalizing}; counterpoint \citep{lipton2018does}.}
+\paragraph{Encoded versus used.} \todo{Probing \citep{alain2017understanding}; a probe can succeed on an untrained network, hence floor/ceiling controls \citep{pimentel2020information,glocker2023algorithmic}; amnesic probing \citep{elazar2021amnesic}.}
+\paragraph{Concepts and erasure.} \todo{TCAV \citep{kim2018interpretability}, already applied to tabular and time-series data \citep{pendyala2022concept,mincu2021concept}; TabCBM as the interpretable-by-design alternative \citep{espinosazarlenga2023tabcbm}; INLP \citep{ravfogel2020null}; LEACE \citep{belrose2023leace}; probe directions absorb correlated signal \citep{kumar2022probing}.}
+\paragraph{Steering and SAEs.} \todo{Activation steering \citep{turner2023activation,rimsky2024steering}; SAEs \citep{bricken2023towards}; SAEs trail simple baselines for steering and can look interpretable on random networks \citep{wu2025axbench,heap2026automated}. Closest to us: steering audits of LLM lending decisions \citep{tripathy2026fair} and steering for fairness in TabPFN \citep{anderson2026micf}.}
+
+\section{Data}
+\todo{Reuse Table 1 and Figure 1 from the proposal, updated with notebook 01's numbers (RESULTS.md sections 1--4).}
+We use the Taiwan credit-card default data \citep{yeh2009comparisons} (30{,}000 customers, six monthly records each) and Home Credit Default Risk \citep{homecredit2018} (\todo{291{,}639} applicants with up to 128 installment-payment records each). Model inputs are payment history only. Gender and age are never inputs; they serve as probe labels and to compute fairness metrics. Splits are 70/15/15, stratified on the label, fixed across all experiments.
+
+\section{Method}
+
+\subsection{Model}
+Each payment record is one token. A token's vector is the sum of an embedding of its categorical fields, a linear map of its numeric fields, and a learned position embedding. A learned \texttt{[CLS]} token is prepended, and $L$ pre-norm transformer layers with width $d=64$ follow ($L=2$ for Taiwan, $L=3$ for Home Credit). Let $h_\ell \in \mathbb{R}^d$ be the \texttt{[CLS]} vector after layer $\ell$. The default logit is
+\begin{equation}
+  f(x) = \mathrm{MLP}\big(\mathrm{LayerNorm}(h_L(x))\big),
+\end{equation}
+with a two-layer MLP head, so that $\nabla_{h_L} f$ varies across customers (a linear head would make TCAV at the last layer degenerate). Training uses binary cross-entropy, AdamW, and early stopping on validation AUC.
+
+\subsection{Reference models}
+\textbf{Untrained (floor):} a copy of the model saved before any training step. \textbf{Ceiling:} the same architecture trained end to end to predict the protected attribute. \textbf{Leak control:} the same architecture trained on default with the attribute supplied as an extra input token; it is a known-answer test for every tool below and is never treated as the credit model.
+
+\subsection{Probes: is the attribute encoded?}
+For a binary attribute $z$ (female; age $\geq 40$) we fit, on training customers, a logistic-regression probe $\hat p(z{=}1 \mid h_\ell) = \sigma(w^\top h_\ell + b)$ and a one-hidden-layer MLP probe, and report test AUC at each layer with bootstrap 95\% intervals. A probe on the trained model is read against the floor, the ceiling, and a gradient-boosted tree on summary features of the raw history.
+
+\subsection{TCAV: is the prediction sensitive to it?}
+Following \citet{kim2018interpretability} (L06 p20--26), the concept activation vector is $v = w/\lVert w\rVert$ and the sensitivity of customer $x$ is $S(x) = \nabla_{h_\ell} f(h_\ell(x)) \cdot v$. The TCAV score is the share of test customers with $S(x) > 0$. We compare 30 attribute CAVs (fit on random halves of the training set) with 30 CAVs fit on random labels using a two-sided $t$-test, and also report the mean cosine between $\nabla_{h_\ell} f$ and $v$ as an effect size.
+
+\subsection{Removal and steering: is it used?}
+All edits replace $h_\ell$ by $h'_\ell$ and run the remaining layers on $h'_\ell$. Let $\mu_1, \mu_0$ be the group means of $h_\ell$, $\Delta = \mu_1 - \mu_0$, $\bar h$ the overall mean and $\Sigma$ the covariance, all from training customers.
+\begin{itemize}
+  \item \textbf{Projection} of a unit direction $v$ (the probe CAV, or $\Delta/\lVert\Delta\rVert$): $h' = h - \big(v^\top (h - \bar h)\big) v$.
+  \item \textbf{LEACE} \citep{belrose2023leace}: $h' = h - \big(u^\top (h - \bar h)\big)\Delta$ with $u = \Sigma^{-1}\Delta / (\Delta^\top \Sigma^{-1} \Delta)$. This makes the group means equal, which is the condition under which no linear probe beats chance, with the smallest change to $h$ in the $\Sigma^{-1}$ norm.
+  \item \textbf{Label-conditional LEACE}: the same construction with the two within-label mean differences $\Delta_c = \mu_{1,c} - \mu_{0,c}$, $c \in \{0,1\}$, so that group means are equal among repayers and among defaulters. Plain erasure targets demographic parity; this variant targets equalized odds.
+  \item \textbf{Repeated removal} \citep{ravfogel2020null}: project out a probe direction, refit a probe on the edited activations, and repeat $k$ times.
+  \item \textbf{Push}: $h' = h + \alpha s v$, with $s$ the standard deviation of $v^\top h$, and a \textbf{counterfactual swap} that moves each customer by $\mp\Delta$ toward the other group's mean.
+\end{itemize}
+After each edit we report test AUC, fairness gaps, the share of flipped decisions, the mean score shift per group, and fresh linear and MLP probes on the edited activations. Every removal is compared with removing random unit directions (mean of 20).
+
+\subsection{Sparse autoencoder}
+On standardized last-layer \texttt{[CLS]} vectors we train $f = \mathrm{ReLU}(W_{\mathrm{enc}}(h - b_{\mathrm{dec}}) + b_{\mathrm{enc}})$, $\hat h = W_{\mathrm{dec}} f + b_{\mathrm{dec}}$ with $8d$ features, unit-norm decoder columns, and loss $\lVert h - \hat h\rVert^2 + \lambda \lVert f \rVert_1$ (L07 p15--32). We rank features by how well each separates the attribute and default, repeat on the untrained model as a control, and ablate the top features. We treat the SAE as a discovery tool, not as the intervention.
+
+\subsection{Fairness metrics and comparison methods}
+Scores become decisions by denying the highest-risk share of applicants equal to the training default rate. With $\hat Y{=}1$ denoting denial, we report the statistical-parity gap $|P(\hat Y{=}1 \mid G{=}0) - P(\hat Y{=}1 \mid G{=}1)|$ (L14 p17) and the equalized-odds gap, the larger of the true-positive-rate and false-positive-rate gaps (L14 p18--19), with bootstrap 95\% intervals and a permutation test that shuffles group labels within each label class (L14 p46--51). Comparison methods are group-specific cutoffs chosen on validation data (post-processing, L14 p41--44), which use the attribute at decision time and so serve as a reference only \citep{kumar2022equalizing}, and retraining with a penalty on the between-group gap in mean logit within each label (in-processing, L14 p31--35; cf.\ \citealp{donini2018empirical}).
+
+\section{Results}
+% Every number below comes from results/*.csv. Table shells: RESULTS.md sections 5-10.
+
+\subsection{The models are competitive with tree baselines}
+\todo{Table: test AUC of baselines, trained transformer (mean $\pm$ std over 3 seeds), untrained, leak control. Source: transformer\_auc.csv, hc\_transformer\_auc.csv.}
+
+\subsection{Is gender encoded?}
+\todo{Figure: taiwan\_probe\_auc.png and hc\_probe\_auc.png side by side. Text: trained probe vs.\ floor, ceiling, proxy check, with intervals; leak control near 1.0. One sentence answer per dataset. Same for age.}
+
+\subsection{Is the prediction sensitive to it?}
+\todo{Figure: \{dataset\}\_female\_tcav.png. Text: TCAV score vs.\ random CAVs, p-value, gradient cosine; contrast with the leak control; stability across seeds.}
+
+\subsection{Is it used, and what does removing it cost?}
+\todo{Table: removal results at the last layer (RESULTS.md section 8). Figures: \{dataset\}\_female\_steering\_push.png, \{dataset\}\_female\_repeated\_removal.png. Text: gender direction vs.\ random direction; probe-CAV projection vs.\ mean-difference vs.\ LEACE; MLP re-probe; counterfactual swap.}
+
+\subsection{What carries gender? (SAE)}
+\todo{Figure: \{dataset\}\_female\_sae\_features.png. Text: best feature vs.\ linear probe, trained vs.\ untrained; plain-word description of the top features; ablation.}
+
+\subsection{Comparison with standard mitigations}
+\todo{Figure: \{dataset\}\_female\_tradeoff.png (main results figure). Table: audit of the unedited model (is the gap distinguishable from zero?). Text: where steering lands relative to group cutoffs and the penalty, and what each method requires.}
+
+\section{Discussion and limitations}
+\todo{Your interpretation. Points to cover: (1) what the answer to each question was and how sure we are; (2) history-only inputs and public data limit what this says about production models; (3) Taiwan has six steps; (4) fairness gaps are small relative to test-set noise; (5) linear erasure blocks linear readers only: report the MLP re-probe and do not say the attribute is ``removed''; (6) edits at \texttt{[CLS]} leave the attribute in the record tokens; (7) one decision rule; (8) what you would do next (stretch goals in PLAN.md).}
+
+\section{Conclusion}
+\todo{3--4 sentences.}
+
+\paragraph{Use of AI tools.} \todo{State how you used LLM assistance, per the course policy (L01 p9).}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

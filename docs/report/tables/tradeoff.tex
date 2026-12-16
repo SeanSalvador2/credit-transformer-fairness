@@ -1,0 +1,14 @@
+\begin{tabular}{llccc}
+\toprule
+Dataset & Method & AUC & EOG [95\% CI] & DPD [95\% CI] \\
+\midrule
+Taiwan & original model & 0.7672 & 0.047 [0.014, 0.115] & 0.0225 [0.002, 0.052] \\
+Taiwan & group cutoffs$^\dagger$ & 0.7672 & 0.079 [0.020, 0.144] & 0.0049 [0.000, 0.031] \\
+Taiwan & reweighting & 0.7657 & 0.038 [0.009, 0.104] & 0.0253 [0.003, 0.052] \\
+Taiwan & fairness penalty $\lambda$=1 & 0.7619 & 0.072 [0.018, 0.130] & 0.0197 [0.002, 0.046] \\
+Taiwan & fairness penalty $\lambda$=5 & 0.7589 & 0.054 [0.012, 0.119] & 0.0206 [0.001, 0.048] \\
+Taiwan & fairness penalty $\lambda$=25 & 0.7534 & 0.045 [0.010, 0.108] & 0.0216 [0.002, 0.048] \\
+Taiwan & LEACE & 0.7563 & 0.067 [0.016, 0.140] & 0.0017 [0.001, 0.029] \\
+Taiwan & conditional LEACE & 0.7626 & 0.060 [0.015, 0.128] & 0.0178 [0.001, 0.044] \\
+\bottomrule
+\end{tabular}

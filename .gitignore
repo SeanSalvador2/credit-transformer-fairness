@@ -1,0 +1,26 @@
+# data (too big for git, and Kaggle terms) - keep the folders via .gitkeep
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# model weights
+checkpoints/*
+!checkpoints/.gitkeep
+*.pt
+*.pth
+
+# credentials
+kaggle.json
+
+# python / jupyter clutter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# slurm logs
+logs/
+slurm-*.out
+
+# os
+.DS_Store

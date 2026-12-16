@@ -1,0 +1,192 @@
+\documentclass{article}
+
+\usepackage[preprint]{neurips_2026}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts,amsmath}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\setlist{nosep, leftmargin=*}
+% lets the table share one float with Figure 1 (two separate top floats overflowed the page)
+\makeatletter\newcommand{\astable}{\def\@captype{table}}\makeatother
+
+\title{Do Credit Transformers Rebuild Gender?\\ Probing and Steering Protected Attributes in Credit-History Models}
+
+\author{%
+  Sean Salvador \\
+  Yale University \\
+  CPSC 4710/5710 Trustworthy Deep Learning, Project Proposal \\
+}
+
+\begin{document}
+
+\maketitle
+
+\section{Problem definition}
+
+Machine learning and statistical models are widely used in finance and banking. One well-established application is credit default prediction, i.e., estimating the likelihood of a borrower failing to repay a loan. Financial institutions use these models to quantify risk, optimize lending decisions, and ensure regulatory compliance. Traditional statistical and machine learning approaches have been the industry standard because of their high transparency. However, with the advent of high-performance compute and immense advances in deep learning (the most obvious being large language models), banks are now exploring the transformer architecture to directly process customers' raw history and predict credit default \citep{padhi2021tabular}.
+
+Next summer, I'll be interning on Capital One's AI Foundations team. My specific team will be implementing and testing this exact kind of model, and upon learning this, I realized it was the perfect opportunity and motivation to apply methods from this class to something relevant to me and my work. Lenders such as Capital One are forbidden from using sensitive attributes like sex and race under US fair lending law, so as not to discriminate against any group. Hence, it's common that these attributes never even make it into the model inputs. However, research has shown that removing an input does not mean the model can't rebuild the sensitive feature from other proxies in the dataset \citep{hardt2016equality}. Prior work has shown exactly this, with gender being predictable from bank transactions alone \citep{babaev2022coles}.
+
+Thus, my primary research questions are: \textbf{does a transformer trained to predict credit default from payment histories internally encode a customer's gender (primary focus) and age (secondary), even if they're withheld from the input? And even more importantly, if this information is reconstructed inside the model, does the model actually use it?} This connects to the idea of fidelity from Lecture 6: if a piece of information truly matters to the model, then removing it should change the model's prediction. To answer these questions, I will train a small credit-history transformer based on existing open-source architectures and then use interpretability techniques to identify if and where these sensitive attributes live inside the model. After identifying these concepts, I will steer the model's activations to test whether removing or changing them has an effect on default predictions and on fairness between groups. The overall goal is a practical investigation into whether these black-box credit models are leaning on protected information, and if so, how much it affects accuracy and fairness.
+
+\section{Relevance to trustworthy aspects}
+
+My project has two primary axes: \textbf{explainability} and \textbf{fairness}. While the main goal is investigating fairness, in this case (as in many others) fairness is inherently intertwined with explainability, since we must be able to interpret and explain the model's behavior to determine whether it's fair. I'll use probing and TCAV \citep{kim2018tcav} from Lecture 6 to check whether gender and age are encoded inside the model and whether its predictions are sensitive to them. Then I'll use sparse autoencoders and steering from Lecture 7 to find the specific internal features involved and test what happens when they're removed. The project is mostly applying and evaluating: these tools were built for images and language models, and as far as I can find they haven't been tested on credit-sequence models. The small extension is using the explanation tools as a fairness intervention (steering), not just as a description of the model.
+
+\section{Dataset}
+
+The \textbf{Home Credit Default Risk} dataset from Kaggle\footnote{\url{https://www.kaggle.com/competitions/home-credit-default-risk}} will be my main dataset. It contains over 300,000 loan applicants with their default status (the \texttt{TARGET} label) and the sensitive attributes I want to identify and test: gender (\texttt{CODE\_GENDER}) and age (\texttt{DAYS\_BIRTH}). The model's input will be each applicant's past installment payments (13.6M records in total), where each record has the amount due, the amount paid, and how many days early or late the payment was. Before I train my small transformer on that huge dataset, I will run a small pilot on the \textbf{Taiwan Default of Credit Card Clients} dataset from the UCI Machine Learning Repository\footnote{\url{https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients}}. This dataset has 30,000 cardholders with gender, age, a default label, and six months (April--September 2005) of repayment status, bill amount, and amount paid. Its much shorter histories will allow for much quicker training and debugging of the investigation pipeline. In both datasets, gender and age are never model inputs; they're only used as labels for the probes and for the fairness metrics.
+
+\begin{figure}[t]
+  \centering
+  \begin{minipage}{\linewidth}\astable
+  \setlength{\abovecaptionskip}{0pt}\setlength{\belowcaptionskip}{7pt}
+  \caption{Dataset summary from my EDA. Late-payment rate is the share of a customer's payments that were late (Home Credit: installments; Taiwan: months), averaged over customers.}
+  \label{tab:data}
+  \centering
+  \small
+  \begin{tabular}{lcc}
+    \toprule
+    & Home Credit (main) & Taiwan (pilot) \\
+    \midrule
+    Customers / default rate & 307,507 / 8.1\% & 30,000 / 22.1\% \\
+    Female share / median age & 65.8\% / 43 & 60.4\% / 34 \\
+    Default rate, male vs.\ female & 10.1\% vs.\ 7.0\% & 24.2\% vs.\ 20.8\% \\
+    Sequence length & median 25, 90th pct.\ 98, max 372 & fixed 6 months \\
+    Late-payment rate, male vs.\ female & 7.7\% vs.\ 7.5\% & 15.3\% vs.\ 13.0\% \\
+    \bottomrule
+  \end{tabular}
+  \end{minipage}
+  \vspace{10pt}
+
+  \includegraphics[width=\linewidth]{eda.pdf}
+  \caption{(a) Men default more than women in both datasets, so base rates differ by group. (b) Default falls with age in Home Credit but is lowest in the 30s in Taiwan. (c) Home Credit histories are right-skewed in length (dashed line = median of 25). (d) In Taiwan, defaulters fall further behind each month, and men are slightly further behind than women throughout.}
+  \label{fig:eda}
+\end{figure}
+
+\textbf{Key challenges.}
+\begin{itemize}
+  \item \textbf{Imbalance:} only 8.1\% of Home Credit applicants default, so I'll report AUC instead of accuracy and use class weighting during training.
+  \item \textbf{Different base rates:} men default more in both datasets (Figure~\ref{fig:eda}a), so even a perfect model wouldn't have equal approval rates for men and women. This is why equalized odds (Section~\ref{sec:eval}) is a better main fairness metric than demographic parity.
+  \item \textbf{Variable length:} 5.2\% of Home Credit applicants have no installment history (dropped), and the rest have 1 to 372 records (I'll keep the most recent 128).
+  \item \textbf{Messy Taiwan codes:} 345 rows have undocumented education codes, 13.6\% of repayment statuses are $-2$ (no spending that month), and 2.2\% of bills are negative. I'll recode these.
+  \item \textbf{Gender isn't obvious from payment behavior:} men and women pay late at almost the same rate (Table~\ref{tab:data}). When I trained a standard gradient-boosted tree to guess gender from payment history alone, it did only slightly better than random guessing (AUC 0.55 on Home Credit and 0.58 on Taiwan, where 0.5 is pure guessing and 1.0 is perfect). So if the transformer does encode gender, it has to be picking it up from subtler patterns in the full history.
+\end{itemize}
+
+\section{Related work}
+
+\textbf{TabBERT} \citep{padhi2021tabular} embeds each transaction's fields into a single token and runs a transformer over the sequence of transactions. This is the architecture I'll follow for my model.
+
+\textbf{CoLES} \citep{babaev2022coles} learns customer embeddings from bank transactions and uses gender prediction as one of its benchmark tasks (about 0.87 AUC). This is direct evidence that transaction histories leak gender, but the paper treats it as a prediction task, not a fairness problem.
+
+\textbf{TCAV} \citep{kim2018tcav} trains a linear classifier on a layer's activations to get a concept direction, then measures how often moving along it changes the model's output. It's my main test for whether the model uses gender, but it was built and tested on image models.
+
+\textbf{TabCBM} \citep{espinosazarlenga2023tabcbm}, recommended by Professor Ying in office hours, defines concepts for tabular data as groups of correlated features and builds a model that predicts through those concepts. It's interpretable by design, while I'm explaining a black-box model after training, and it works on flat tables rather than sequences.
+
+\textbf{Towards Monosemanticity} \citep{bricken2023monosemanticity} trains a sparse autoencoder (SAE) on one layer of a small transformer and splits its neurons into features that each mean one thing. My SAE setup copies this, applied to a credit model instead of a language model.
+
+\textbf{Contrastive activation addition} \citep{rimsky2024steering} builds a steering vector from the average activation difference between two groups of examples and adds or subtracts it at inference time. I'll use the same idea with women vs.\ men as the two groups.
+
+\textbf{Equality of opportunity} \citep{hardt2016equality} defines equalized odds and points out that ``fairness through unawareness'' fails because of proxies. It's the basis for my main fairness metric, but like most fairness work it looks at inputs and outputs, not inside the model.
+
+\section{Proposed approach}
+
+\textbf{Model.} I'll build a small TabBERT-style transformer where each payment record becomes one token. The network will be relatively shallow (2--4 transformer layers) with a small embedding size (64--128). A special summary token (\texttt{[CLS]}) collects information from the whole payment history and feeds a final layer that predicts default. As baselines, I'll also train random forests and gradient-boosted trees on summary features of the same payment histories. If the transformer performs noticeably worse than these baselines, I'll make it deeper or wider as needed.
+
+\textbf{Probing.} A probe is a small, simple classifier (here, logistic regression) trained on the transformer's internal activations to predict a customer's gender, while the transformer itself stays frozen. I'll train a separate probe on each layer using the \texttt{[CLS]} token's activations. Since the transformer was never given gender, if a probe can predict gender well from its activations, the transformer must have rebuilt gender on its own. I'll also train a small neural network (MLP) probe, which can catch gender information that is stored in more complicated, non-linear ways. I'll measure each probe with AUC on held-out customers and compare it against three reference points:
+\begin{itemize}
+  \item \textbf{Random guessing (AUC 0.5):} clearly beating this means some gender information is present.
+  \item \textbf{The gradient-boosted check from Section 3 (AUC 0.55--0.58):} this is how well gender can be guessed straight from the raw payment history. If the probe beats it, the transformer has organized the history in a way that reveals gender more clearly than the raw data does.
+  \item \textbf{An untrained transformer:} I'll run the same probes on a copy of the model with random, untrained weights. Some gender signal can pass straight through any network just from the inputs, so this tells me how much of the probe's score comes from what the trained model actually learned.
+\end{itemize}
+I'll repeat the same process for age, using ``40 or older'' as the probe label.
+
+\textbf{TCAV.} Probing tells us whether gender information is present, but not whether the model uses it to predict default. TCAV answers that second question. The probe's weights point in a particular direction inside the layer's activation space: moving a customer's activations along it makes them look ``more female'' to the probe. This is the gender concept activation vector (CAV). For each customer, I'll check whether nudging their activations a tiny step along this direction would raise or lower the model's predicted default risk, using the gradient of the default output. The TCAV score is the fraction of customers whose predicted risk goes up. A score near 0.5 means there's no consistent effect, while a score near 0 or 1 means the model consistently treats this direction as relevant to default. To make sure the score isn't just noise, I'll repeat the test with directions learned from random, meaningless splits of customers and check that the real gender direction's score is clearly different from theirs.
+
+\textbf{SAE.} On the layer where gender is most decodable, I'll train an SAE (wide ReLU encoder, L1 sparsity, as in Lecture 7), rank features by how well they separate men and women, and look at which payment patterns activate them to identify the actual proxies.
+
+\textbf{Steering.} Steering means directly editing the model's internal activations while it makes predictions and seeing what changes. This is the fidelity test from the introduction: if gender information really matters to the model, editing it should change the predictions. I'll compare three ways of getting the ``gender direction'' to edit:
+\begin{itemize}
+  \item \textbf{Probe direction:} the CAV from above, i.e., the direction the probe uses to separate men and women.
+  \item \textbf{Mean-difference direction:} the average activation of women minus the average activation of men \citep{rimsky2024steering}. This is simpler and doesn't need a trained classifier at all.
+  \item \textbf{SAE features:} the SAE features most associated with gender from the previous step. Unlike the other two, these may capture specific proxy patterns (e.g., one particular kind of payment behavior) rather than one overall direction.
+\end{itemize}
+For each direction, I'll make two kinds of edits at the chosen layer:
+\begin{itemize}
+  \item \textbf{Removing it:} delete the part of each customer's activations that lies along the gender direction, so the rest of the model can no longer ``see'' it (for SAE features, set those features to zero and rebuild the activations from the SAE). Then I'll check whether default predictions change, whether the fairness gaps shrink, and how much accuracy is lost.
+  \item \textbf{Pushing along it:} add the direction to each customer's activations, scaled by a steering strength $\alpha$. Here $\alpha$ is just a number that controls how hard I push: $\alpha = 0$ means no change, positive $\alpha$ pushes customers toward ``female,'' and negative $\alpha$ pushes them toward ``male.'' If predicted default risk moves as I push, the model is actually using gender. If it doesn't move, the model may store gender without relying on it.
+\end{itemize}
+
+\textbf{Differences and challenges vs.\ prior work.}
+\begin{itemize}
+  \item \textbf{No natural concept examples:} these tools were built for images and text, but my inputs are payment records, so concepts have to be defined by groups of customers rather than example images or prompts.
+  \item \textbf{SAEs may not help:} on a small non-language model an SAE may not find a clean gender feature, which is why I also compare against the simpler probe and mean-difference directions.
+  \item \textbf{Removing a direction has a cost:} it can also remove real credit signal, so every intervention is reported along with its accuracy cost.
+\end{itemize}
+
+\textbf{Further exploration (stretch goals).} If I find that the model does encode and use gender, I'll explore two follow-up questions:
+\begin{itemize}
+  \item \textbf{When does gender leak?} I'll re-run the probes on truncated histories (only the first $k$ payments, for $k = 1, 2, 4, \dots, 128$) to see how much payment history the model needs before gender becomes decodable. I'll also use integrated gradients (Lecture 4) to trace the gender direction back to individual payment records. This would show which kinds of payments act as proxies, not just that a proxy exists.
+  \item \textbf{How many gender labels does the audit need?} In practice, banks usually don't know applicants' gender, because they aren't allowed to collect it, and fair-lending teams can only estimate it for a small sample. So I'll fit the probe and steering directions using gender labels for only 1\%, 5\%, and 25\% of customers and check whether the fairness improvements still hold up.
+\end{itemize}
+
+\section{Evaluation metrics}
+\label{sec:eval}
+
+\textbf{Performance.} I'll use AUC for every model, the transformer, the tree baselines, and every steered version. AUC is the probability that the model ranks a randomly chosen defaulter as riskier than a randomly chosen non-defaulter (0.5 = guessing, 1.0 = perfect). I use it instead of accuracy because only 8\% of applicants default, so a model that predicts ``no default'' for everyone would already be 92\% accurate.
+
+\textbf{Fairness.} To turn risk scores into loan decisions, I'll deny the riskiest applicants, with the cutoff set so the share of applicants denied matches the share who actually defaulted in the training data. Then I'll compare men and women with three metrics:
+\begin{itemize}
+  \item \textbf{Demographic parity difference (DPD):} the difference between men and women in the share of applicants denied. A DPD of 0 means both groups are denied at the same rate. It's the most direct measure of unequal outcomes, but since men really do default more in this data, even a perfect model wouldn't have a DPD of 0.
+  \item \textbf{Equalized odds gap (EOG):} instead of raw denial rates, this compares the model's mistakes. Among people who would have repaid, what share of men vs.\ women were wrongly denied? And among people who defaulted, what share of men vs.\ women were correctly caught? The EOG is the larger of these two gaps, so 0 means the model is equally accurate for both groups. This is my main fairness metric because it accounts for the different default rates.
+  \item \textbf{Disparate impact ratio (DIR):} the approval rate of the less-approved group divided by the approval rate of the more-approved group. US regulators use the ``four-fifths rule,'' where a ratio below 0.8 is a red flag for discrimination, so this connects the results to how fairness is judged in practice.
+\end{itemize}
+Formally, let $\hat{Y} = 1$ mean the model denies the applicant (predicts default), $Y$ be the true outcome ($Y = 1$ if they defaulted), and $A \in \{0, 1\}$ be the group (male or female). Then
+\begin{align*}
+\mathrm{DPD} &= \left| P(\hat{Y}{=}1 \mid A{=}0) - P(\hat{Y}{=}1 \mid A{=}1) \right|, \\
+\mathrm{EOG} &= \max_{y \in \{0,1\}} \left| P(\hat{Y}{=}1 \mid A{=}0, Y{=}y) - P(\hat{Y}{=}1 \mid A{=}1, Y{=}y) \right|, \\
+\mathrm{DIR} &= \frac{P(\hat{Y}{=}0 \mid A{=}a_{\text{low}})}{P(\hat{Y}{=}0 \mid A{=}a_{\text{high}})},
+\end{align*}
+where $a_{\text{low}}$ and $a_{\text{high}}$ are the groups with the lower and higher approval rates.
+
+\textbf{Interpretability and stress tests:} probe AUC per layer compared with the untrained-model control, TCAV scores vs.\ random directions, and SAE reconstruction error and sparsity. After each steering edit, I'll train fresh linear and MLP probes on the edited activations to see if gender can still be recovered, since removing one direction doesn't always remove all of the information.
+
+\textbf{Analyses:}
+\begin{itemize}
+  \item \textbf{Ablations:} which layer is edited, which direction is used (probe vs.\ mean-difference vs.\ SAE), and the steering strength $\alpha$ (how hard activations are pushed along the gender direction).
+  \item \textbf{Visualizations:} fairness vs.\ AUC trade-off curves as $\alpha$ increases, and probe AUC by layer.
+  \item \textbf{Case study:} the payment patterns behind the top gender SAE features.
+  \item \textbf{Uncertainty:} 3 random seeds (mean $\pm$ std) and bootstrap confidence intervals on the fairness metrics.
+\end{itemize}
+
+\textbf{Success criteria:}
+\begin{itemize}
+  \item The transformer is within about 0.02 AUC of the tree baselines.
+  \item A clear answer on whether gender is encoded: probe AUC above the gradient-boosted check and the untrained-model control, or a confident null result.
+  \item If it is encoded, at least one steering method halves the EOG while losing at most 0.02 AUC, with fresh linear probes near chance afterward.
+\end{itemize}
+
+\section{Timeline}
+
+Compute will be the GPUs on Yale's Bouchet computing cluster; all models are small.
+\begin{itemize}
+  \item \textbf{Oct 28:} data pipelines, tree baselines, Taiwan pilot transformer.
+  \item \textbf{Nov 4:} Home Credit transformer; probes and controls.
+  \item \textbf{Nov 11:} TCAV and SAE.
+  \item \textbf{Nov 13:} milestone (model, probing, TCAV results).
+  \item \textbf{Nov 25:} steering, fairness metrics, re-probing.
+  \item \textbf{Dec 5:} ablations, seeds, stretch goals, and draft report.
+  \item \textbf{Dec 16:} final report (exam week of Dec 10 kept as buffer).
+\end{itemize}
+
+\bibliographystyle{plainnat}
+{\small \bibliography{references}}
+
+\end{document}
