@@ -104,3 +104,17 @@ Every design choice and why. Use this when writing the milestone and final repor
 - [ ] Final report rubric and required template (check Canvas).
 - [x] Is the baseline equalized-odds gap distinguishable from zero? Taiwan: no (p = 0.149). Home Credit: not run yet.
 - [x] SAE health on Taiwan: variance explained 0.998, 5 dead features, but 73 active features on average, so not very sparse. A larger `lam` is worth one try.
+
+## Dec 16 (after the Bouchet run)
+
+- The Bouchet GPU run of Dec 16 (all notebooks, three datasets: taiwan, hc, hc_rich) is the canonical set of
+  results. RESULTS.md sections 5 to 11 now quote it. The architecture sweep (section 12) is still the cloud CPU run.
+- `results/transformer_auc.csv`, `transformer_fairness.csv` and `taiwan_ceiling.csv` in the uploaded results were
+  still the older cloud copies (the Bouchet versions were lost in a git stash). They were restored by hand from
+  the Bouchet notebook 02 output. The numbers differ from the cloud run only in the fourth decimal.
+- Prediction that failed: we expected rich inputs to give gender its own direction, separate from risk. Instead
+  the gender direction lines up with the risk direction even more (cosine -0.92), so erasing gender still costs AUC.
+- TCAV scores at the last layer change sign across seeds on every dataset. We report this as a negative finding
+  and do not use TCAV for conclusions.
+- Follow-up added: field ablation on the rich model (`scripts/rich_field_ablation.py`), one seed per variant.
+  The mitigation comparison (notebook 06) is also one seed; only LEACE has three seeds.

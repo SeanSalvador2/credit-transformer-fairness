@@ -129,3 +129,24 @@ It runs, in order: Home Credit payment-only (04, then 03/05/06 for gender and ag
 It is finished when `logs/progress.log` ends with `ALL DONE`. Every notebook with its outputs is saved in `notebooks/executed/` as `.ipynb` and `.html`.
 
 The job asks for 6 hours. If `sbatch` rejects that, check the partition's limit with `sinfo -p education_gpu -o "%l"` and pass a shorter one, for example `sbatch --time=04:00:00 scripts/run_all.sbatch`; resubmit when it runs out and it carries on. Do not run the same notebook in Jupyter while the job is on that step: both would write the same files.
+
+## Follow-up experiments (after run_all has finished)
+
+`scripts/run_extras.sbatch` runs the field ablation on the rich-input Home Credit model
+(`scripts/rich_field_ablation.py`: retrain 7 times, each time hiding one group of input fields, to see which
+fields make the model encode gender) and then rebuilds the report tables. About 1.5 to 2.5 hours on one GPU.
+
+```bash
+cd /nfs/roberts/project/cpsc4710/cpsc4710_ss5327/credit-transformer-fairness
+git pull
+mkdir -p logs
+# inside a Jupyter GPU session (8 cores x 8 GB):
+nohup bash scripts/run_extras.sbatch > logs/run_extras_manual.out 2>&1 &
+# or, when no session is running:
+sbatch scripts/run_extras.sbatch
+# progress
+cat logs/progress.log
+```
+
+It is finished when the log says `EXTRAS ALL DONE`. Then `zip -r results_extras.zip results docs/report/tables`.
+New files: `results/hc_rich_field_ablation.csv`, `results/figures/hc_rich_field_ablation.png`.

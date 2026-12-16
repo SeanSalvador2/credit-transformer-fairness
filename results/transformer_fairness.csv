@@ -1,4 +1,4 @@
 dataset,model,attribute,deny_rate_group0,deny_rate_group1,DPD,EOG,DIR,EOG_lo,EOG_hi
-taiwan,transformer,female,0.235,0.2125,0.0225,0.0466,0.9714,0.0142,0.1145
-taiwan,transformer,age40,0.2203,0.2237,0.0034,0.0142,0.9957,0.0047,0.0816
-taiwan,leak control,female,0.2327,0.214,0.0188,0.047,0.9761,,
+taiwan,transformer,female,0.235,0.2125,0.0225,0.0521,0.9714,0.0125,0.1144
+taiwan,transformer,age40,0.2197,0.2251,0.0055,0.0188,0.993,0.0046,0.0857
+taiwan,leak control,female,0.2395,0.2096,0.0299,0.0318,0.9621,,

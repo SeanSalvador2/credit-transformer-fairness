@@ -57,128 +57,151 @@ Denial rate = training default rate. Group 0 / 1 = male / female, or under 40 / 
 
 Even models that never see gender or age deny the groups at different rates. These are the "before steering" numbers.
 
-> **Sections 5 to 10 below hold real Taiwan numbers** (run Dec 15, 2026, seed 42 unless a row says otherwise; test set = 4,500 customers). The Home Credit rows are empty until notebooks 01-B and 04 are run on a GPU. The executed notebooks with all outputs are in `notebooks/executed/`.
+> **Sections 5 to 11 hold the real numbers from the Bouchet run of Dec 16, 2026** (`scripts/run_all.sbatch`): Taiwan, Home Credit with payment history only (`hc`), and Home Credit with rich inputs (`hc_rich`). Seed 42 unless a row says otherwise. Test sets: 4,500 customers (Taiwan), 43,746 applicants (Home Credit). The executed notebooks are in `notebooks/executed/`. An earlier cloud run of Taiwan (CPU, Dec 15) gave the same conclusions with third-decimal differences.
 
 ## 5. Transformer (notebooks 02 and 04)
-Source: `results/transformer_auc.csv`, `results/hc_transformer_auc.csv`, `results/*_ceiling.csv`
-| Dataset | Layers | d | Val AUC | Test AUC (mean ± std, 3 seeds) | Best baseline | Untrained | Leak control |
+Source: `results/transformer_auc.csv`, `hc_transformer_auc.csv`, `hc_rich_transformer_auc.csv`, `hc_rich_tree_check.csv`
+| Dataset | Layers | d | Test AUC, 3 seeds | Mean ± std | Best tree baseline | Untrained | Leak control |
 |---|---|---|---|---|---|---|---|
-| Taiwan | 2 | 64 | 0.764 | 0.7672 ± 0.0006 (0.7672, 0.7667, 0.7678) | 0.774 | 0.387 | 0.770 |
-| Home Credit | 3 | 64 | not run | not run | 0.635 | | |
+| Taiwan | 2 | 64 | 0.7679, 0.7652, 0.7671 | 0.7667 ± 0.0014 | 0.774 | 0.387 | 0.767 |
+| Home Credit, payments | 3 | 64 | 0.6429, 0.6445, 0.6450 | 0.6441 ± 0.0011 | 0.635 | 0.477 | 0.655 |
+| Home Credit, rich inputs | 3 | 64 | 0.7622, 0.7612, 0.7634 | 0.7623 ± 0.0011 | 0.754 (tree on the rich fields only, no payment records) | 0.438 | 0.764 |
 
-The transformer is within 0.007 AUC of the best baseline (random forest), inside the 0.02 target in `PLAN.md`. Giving the model gender (leak control) adds 0.003 AUC, so gender carries almost no extra signal about default once the payment history is known.
+All three meet the target. On Home Credit the transformer beats the tree baselines. Rich inputs add 0.12 AUC over payment history alone.
 
-Transformer fairness before any edit (`results/transformer_fairness.csv`):
-| Dataset | Attr | DPD | EOG [95% interval] | DIR |
-|---|---|---|---|---|
-| Taiwan | female | 0.0225 | 0.0466 [0.014, 0.115] | 0.971 |
-| Taiwan | age40 | 0.0034 | 0.0142 [0.005, 0.082] | 0.996 |
-| Home Credit | female | not run | | |
+Fairness of the unedited model (denying the riskiest share equal to the training default rate), with bootstrap 95% intervals and a permutation test (`*_transformer_fairness.csv`, `*_audit.csv`):
+| Dataset | Attr | DPD | EOG [95% interval] | EOG under shuffled groups | p |
+|---|---|---|---|---|---|
+| Taiwan | female | 0.0225 | 0.052 [0.011, 0.115] | 0.027 | 0.11 |
+| Taiwan | age40 | 0.0055 | 0.019 [0.004, 0.086] | 0.029 | 0.67 |
+| Home Credit, payments | female | 0.0078 | 0.027 [0.008, 0.049] | 0.011 | 0.04 |
+| Home Credit, payments | age40 | 0.0440 | 0.050 [0.036, 0.081] | 0.012 | < 0.01 |
+| Home Credit, rich | female | 0.0464 | 0.070 [0.042, 0.104] | 0.012 | < 0.01 |
+| Home Credit, rich | age40 | 0.0727 | 0.137 [0.106, 0.169] | 0.013 | < 0.01 |
+
+With rich inputs the gaps are large and clearly real. This is the setting where a fairness fix can be measured.
 
 ## 6. Probes (notebook 03, part A)
-Source: `results/taiwan_probes.csv`, `results/taiwan_probe_ci.csv`. Test AUC at the best layer.
-| Dataset | Attr | Probe | Trained [95% interval] | Untrained (floor) | Ceiling | Proxy check | Leak control |
-|---|---|---|---|---|---|---|---|
-| Taiwan | female | linear | 0.556 [0.539, 0.573] | 0.556 | 0.550 | 0.583 | 0.878 |
-| Taiwan | female | MLP | 0.555 | 0.565 | 0.550 | 0.583 | 0.954 |
-| Taiwan | age40 | linear | 0.549 [0.531, 0.567] | 0.552 | 0.541 | 0.558 | n/a |
-| Home Credit | female | linear | not run | | | 0.557 | |
+Source: `{taiwan,hc,hc_rich}_probes.csv`, `_probe_ci.csv`, `proxy_check.csv`, `hc_rich_proxy.csv`, `*_ceiling.csv`. Linear probe, test AUC at the best layer.
+| Dataset | Attr | Trained [95% interval] | Untrained (floor) | Tree proxy on the inputs | Ceiling model | Leak control (linear / MLP) |
+|---|---|---|---|---|---|---|
+| Taiwan | female | 0.553 [0.535, 0.571] | 0.556 | 0.583 | 0.555 | 0.938 / 0.964 |
+| Taiwan | age40 | 0.554 [0.536, 0.572] | 0.552 | 0.558 | 0.536 | |
+| Home Credit, payments | female | 0.532 [0.527, 0.538] | 0.537 | 0.557 | 0.564 | 0.999 / 1.000 |
+| Home Credit, payments | age40 | 0.622 [0.617, 0.627] | 0.622 | 0.647 | 0.656 | |
+| Home Credit, rich | female | **0.697 [0.692, 0.702]** | **0.616** | 0.893 | 0.891 | 0.836 / 0.853 |
+| Home Credit, rich | age40 | **0.805 [0.801, 0.809]** | **0.705** | 0.921 | 0.919 | |
 
-Answer to "is gender encoded?": **only as much as in the raw inputs.** The trained model's probe AUC (0.556) equals the untrained copy (0.556) and sits below what a tree model reads from summary features (0.583). Training for default did not make gender easier to read. The tools do work: on the leak control, which really is given gender, the same probes read 0.88 (linear) and 0.95 (MLP).
-
-Note on the ceiling: the same-architecture model trained to predict gender only reaches 0.550, below the tree proxy check (0.583). So use the larger of the two (0.583) as the "how much could be read" reference.
+Answer to "is gender encoded?":
+- **Payment history only (Taiwan and Home Credit): no more than in the inputs.** The trained model equals its untrained copy, on both datasets and for both attributes.
+- **Rich inputs: yes.** The trained model's probe (0.697) is 0.08 above its untrained copy (0.616), with intervals far apart, and it holds in all three seeds at the last layer (0.659, 0.685, 0.660 vs 0.600, 0.603, 0.590). Training for default made gender easier to read. Age behaves the same (0.805 vs 0.705).
+- The rich inputs themselves give away much more (tree proxy 0.893), so the model keeps only part of it. Readability also falls with depth: 0.697 after layer 1, 0.672 after layer 2, 0.659 after layer 3.
 
 ## 7. TCAV (notebook 03, part B)
-Source: `results/taiwan_{attr}_tcav.csv`
-| Dataset | Attr | Model | Layer | TCAV score | Attribute CAVs (mean ± std) | Random CAVs (mean ± std) | p-value | Gradient cosine |
-|---|---|---|---|---|---|---|---|---|
-| Taiwan | female | trained | 1 | 0.108 | 0.167 ± 0.108 | 0.440 ± 0.279 | 1.9e-5 | −0.063 |
-| Taiwan | female | trained | 2 | 0.467 | 0.409 ± 0.239 | 0.544 ± 0.290 | 0.059 | −0.007 |
-| Taiwan | female | leak control | 1 | 0.830 | 0.813 ± 0.026 | 0.643 ± 0.279 | 0.0028 | 0.052 |
-| Taiwan | female | leak control | 2 | 0.331 | 0.253 ± 0.054 | 0.498 ± 0.294 | 1.1e-4 | −0.014 |
-| Taiwan | age40 | trained | 1 | 0.165 | 0.170 ± 0.103 | 0.440 ± 0.279 | 2.1e-5 | −0.049 |
-| Taiwan | age40 | trained | 2 | 0.302 | 0.491 ± 0.265 | 0.544 ± 0.290 | 0.47 | −0.005 |
+Source: `{dataset}_{attr}_tcav.csv`, `_seeds.csv`. Gender, last layer.
+| Dataset | TCAV score (seed 42) | p vs random CAVs | Across seeds 42 / 43 / 44 | Gradient cosine |
+|---|---|---|---|---|
+| Taiwan | 0.19 | 0.003 | 0.19 / 0.19 / 0.33 | −0.02 |
+| Home Credit, payments | 0.03 | 0.002 | 0.03 / 0.17 / 0.68 | −0.03 |
+| Home Credit, rich | 0.78 | < 0.001 | 0.78 / 0.04 / 0.09 | 0.02 |
 
-TCAV is the weakest tool here. At the last layer the trained model's score is not different from random directions (p = 0.059), and across the three seeds it is 0.47, 0.15 and 0.78. The gradient cosine is near zero everywhere (at most 0.06 in size), so the probe direction is almost at right angles to what the output is sensitive to. Report TCAV with this caveat, not as a headline.
+TCAV is not usable here. The score swings from one end to the other across seeds, the gradient cosine is near zero everywhere, and even the leak control does not give a consistent sign. Report it as a negative finding about the method (with a probe-based CAV), not as evidence about gender.
 
 ## 8. Removal and steering (notebook 03, parts C and D)
-Source: `results/taiwan_{attr}_removal.csv`, `_swap.csv`, `_push.csv`, `_repeated_removal.csv`, `_seeds.csv`, `_alignment.csv`, `_all_token_erasure.csv`. Last layer, gender.
-| Dataset | Model | Removed | Test AUC | DPD | EOG | Decision flips | Re-probe linear | Re-probe MLP |
-|---|---|---|---|---|---|---|---|---|
-| Taiwan | trained | nothing | 0.7672 | 0.0225 | 0.0466 | 0 | 0.549 | 0.555 |
-| Taiwan | trained | probe CAV | 0.7672 | 0.0225 | 0.0466 | 0 | 0.550 | 0.546 |
-| Taiwan | trained | mean difference | 0.7240 | 0.0055 | 0.0530 | 15.9% | 0.496 | 0.548 |
-| Taiwan | trained | LEACE | 0.7563 | 0.0017 | 0.0667 | 6.3% | 0.495 | 0.544 |
-| Taiwan | trained | LEACE within default groups | 0.7626 | 0.0178 | 0.0596 | 2.8% | 0.495 | 0.547 |
-| Taiwan | trained | random direction (mean of 20) | 0.7673 | 0.0227 | 0.0467 | 0.04% | | |
-| Taiwan | leak control | LEACE | 0.7677 | 0.0113 | 0.0651 | 0.9% | 0.530 | 0.952 |
+Source: `{dataset}_{attr}_removal.csv`, `_alignment.csv`, `_seeds.csv`, `_swap.csv`, `_push.csv`, `_repeated_removal.csv`, `_all_token_erasure.csv`. Last layer, trained model.
 
-Across seeds (LEACE, last layer): AUC after = 0.756, 0.751, 0.755. EOG before → after = 0.047 → 0.067, 0.062 → 0.109, 0.051 → 0.110. The equalized-odds gap got larger in all three seeds.
+**Gender**
+| Dataset | Removed | Test AUC | DPD | EOG | Flips | Re-probe linear | Re-probe MLP |
+|---|---|---|---|---|---|---|---|
+| Taiwan | nothing | 0.7679 | 0.0225 | 0.052 | | 0.553 | 0.547 |
+| Taiwan | LEACE | 0.7576 | 0.0036 | 0.095 | 6.5% | 0.489 | 0.538 |
+| Taiwan | LEACE within default groups | 0.7652 | 0.0094 | 0.070 | 3.1% | 0.493 | 0.546 |
+| HC payments | nothing | 0.6429 | 0.0078 | 0.027 | | 0.527 | 0.524 |
+| HC payments | LEACE | 0.6351 | 0.0071 | 0.027 | 3.4% | 0.493 | 0.513 |
+| HC payments | LEACE within default groups | 0.6393 | 0.0068 | 0.029 | 2.0% | 0.507 | 0.520 |
+| HC rich | nothing | 0.7622 | 0.0464 | 0.070 | | 0.659 | 0.662 |
+| HC rich | probe CAV | 0.7622 | 0.0464 | 0.070 | 0.0% | 0.642 | 0.645 |
+| HC rich | mean difference | 0.6213 | 0.0177 | 0.033 | 6.7% | 0.499 | 0.651 |
+| HC rich | **LEACE** | 0.7459 | 0.0282 | **0.021** | 3.1% | 0.503 | 0.634 |
+| HC rich | **LEACE within default groups** | 0.7448 | 0.0158 | **0.011** | 5.3% | 0.507 | 0.631 |
+| HC rich | random direction (mean of 20) | 0.7621 | 0.0465 | 0.070 | 0.1% | | |
 
-**Why (the alignment check, `taiwan_female_alignment.csv`):** the direction that separates women from men in the last-layer `[CLS]` vector is almost the same as the direction that separates defaulters from repayers.
-| Model | Layer | Cosine(gender direction, default direction) | Group gap along it (in SD) |
+Across seeds, LEACE at the last layer (`_seeds.csv`), EOG before → after and AUC after:
+| Dataset | Seed 42 | Seed 43 | Seed 44 |
 |---|---|---|---|
-| trained | 1 | −0.72 | 0.12 |
-| trained | 2 | −0.90 | 0.11 |
-| leak control | 2 | −0.69 | 0.35 |
-| trained, age40 | 2 | 0.04 | 0.05 |
+| Taiwan, gender | 0.052 → 0.095 (0.758) | 0.045 → 0.082 (0.749) | 0.056 → 0.070 (0.755) |
+| HC payments, gender | 0.027 → 0.027 (0.635) | 0.019 → 0.043 (0.632) | 0.010 → 0.019 (0.632) |
+| HC rich, gender | 0.070 → 0.021 (0.746) | 0.055 → 0.014 (0.745) | 0.055 → 0.013 (0.736) |
+| HC payments, age40 | 0.050 → 0.015 (0.607) | 0.041 → 0.007 (0.610) | 0.056 → 0.027 (0.606) |
+| HC rich, age40 | 0.137 → 0.049 (0.737) | 0.144 → 0.036 (0.717) | 0.154 → 0.044 (0.736) |
 
-Other seeds at layer 2: −0.96 and −0.84. So in this model "gender" is not a separate feature. Women default less (20.8% vs 24.2%), so on average they sit slightly lower on the model's risk axis, and that small shift (0.11 SD) is all a linear tool can find. Removing it removes part of the risk score. That is why LEACE costs 0.011 AUC, flips 6.3% of decisions, equalizes denial rates (DPD 0.0225 → 0.0017) and does not help equalized odds.
+**Alignment** (cosine between the attribute direction and the default direction, last layer; gap between groups along it, in SD):
+| Dataset | Gender: cosine, gap | Age 40+: cosine, gap |
+|---|---|---|
+| Taiwan | −0.88, 0.11 | 0.40, 0.05 |
+| Home Credit, payments | −0.72, 0.08 | −0.84, 0.36 |
+| Home Credit, rich | −0.92, 0.27 | −0.95, 0.52 |
 
-Counterfactual swap (move a customer's `[CLS]` vector to the other gender's mean along the direction): mean absolute change in predicted default 0.0089, 0.96% of decisions flip. A random direction of the same length gives 0.0016 and 0.27%. Leak control: 0.0193 and 1.84%.
+Reading these together:
+1. **Where the model does not encode the attribute beyond its inputs (payment-only gender), removal does nothing useful.** On Taiwan it makes the equalized-odds gap worse in all three seeds.
+2. **Where the model does encode it (rich inputs), LEACE cuts the equalized-odds gap by about 70%** in all three seeds, for gender (0.070 → 0.021) and for age (0.137 → 0.049). The label-conditional version does better still (0.011 and 0.018). A random direction changes nothing.
+3. **It is never free.** The attribute direction is nearly the risk direction everywhere (cosine −0.72 to −0.95), so removal costs 0.016 AUC for gender and 0.025 for age on the rich model. The prediction that rich inputs would give gender its own direction, separate from risk, was wrong.
+4. **Payment-only age is the odd case:** the probe shows no encoding beyond the floor (0.622 vs 0.622), yet the gap is real (0.050) and LEACE removes it (0.015) at a high price (0.036 AUC). Older applicants simply have different payment histories, and the gap along the risk axis is large (0.36 SD). "Not encoded beyond the inputs" does not mean "no disparity".
+5. **Linear erasure is not removal.** After LEACE on the rich model an MLP probe still reads gender at 0.634 (from 0.662).
 
-Push (add α × direction): mean predicted default goes from about 0.66 (α = −4) to 0.07 (α = +4) for both groups alike. Again, the direction acts as the risk axis.
+**Known-answer control (model that is given gender), Home Credit payments:** it uses gender, and its gaps jump (DPD 0.085, EOG 0.098, against 0.008 and 0.027 without gender). LEACE brings them back to the no-gender level (DPD 0.007, EOG 0.028) for 0.016 AUC, while an MLP probe still reads gender at 0.989. So the edit stops the model from using the attribute linearly even though the information is still there.
 
-Repeated removal of probe directions (INLP-style, `_repeated_removal.csv`): trained model unchanged after 8 rounds (AUC 0.7672, re-probe about 0.55). Leak control: linear re-probe falls 0.878 → 0.736, MLP re-probe stays about 0.94.
+Counterfactual swap (share of decisions that flip), gender direction vs random direction of the same length: Taiwan 1.5% vs 0.5%; HC payments 0.7% vs 0.2%; HC rich 1.8% vs 0.1%.
 
-All-token erasure at layer 1 (`_all_token_erasure.csv`): trained AUC 0.7586, last-layer re-probe 0.551 (unedited 0.549). Leak control re-probe 0.874 (unedited 0.878): later layers rebuild gender from what is left, so a one-layer linear edit does not remove a strongly present attribute.
-
-Age 40+: nothing to remove. LEACE leaves AUC at 0.768 and EOG at 0.013 (from 0.014).
-
-Answer to "is it used, and what does removing it cost?": the model's output does move with the gender direction, but only because that direction is the risk direction. Removing it buys demographic parity at a cost of 0.011 AUC and a larger equalized-odds gap. There is no evidence of a gender signal the model uses apart from risk.
+All-token erasure at an early layer does not survive to the last layer: on the rich model the last-layer probe is 0.658 after erasing at layer 1 or 2, against 0.659 unedited.
 
 ## 9. SAE (notebook 05)
-Source: `results/taiwan_sae_health.csv`, `taiwan_female_sae_summary.csv`, `_sae_features.csv`, `_sae_seeds.csv`, `_sae_ablation.csv`
-| Dataset | Variance explained | Avg active features | Dead features | Best feature AUC (trained) | Best feature AUC (untrained) | Linear probe AUC |
+Source: `{dataset}_sae_health.csv`, `_female_sae_summary.csv`, `_sae_seeds.csv`, `_sae_ablation.csv`
+| Dataset | Variance explained | Avg active features (of 512) | Dead | Best feature AUC, trained (3 SAE seeds) | Best feature, untrained | Linear probe |
 |---|---|---|---|---|---|---|
-| Taiwan | 0.998 | 73.5 of 512 | 5 | 0.547 (0.543 ± 0.005 over 3 SAE seeds) | 0.529 | 0.549 |
+| Taiwan | 0.998 | 75.6 | 2 | 0.538 (0.538, 0.539, 0.544) | 0.530 | 0.553 |
+| Home Credit, payments | 0.995 | 100.8 | 1 | 0.518 (0.518, 0.519, 0.519) | 0.519 | 0.533 |
+| Home Credit, rich | 0.997 | 96.8 | 0 | 0.572 (0.572, 0.579, 0.569) | 0.533 | 0.659 |
 
-Top features in plain words: the features most related to gender are risk features, for example one that fires on customers with clean recent payment status (default rate 10.5% among its top 200 customers). No feature is a "gender feature". Turning off the top 20 leaves AUC at 0.7648 and the re-probe at 0.544, the same as turning off 20 random features (0.7672, 0.550). The SAE is not very sparse (73 active features on average), so treat it as a discovery tool only.
+No single feature carries gender: even on the rich model the best one reaches 0.572 against 0.659 for the linear probe, so gender is spread over many features. The SAEs are not sparse (75 to 100 active features), so they stay a discovery tool. One result worth a sentence: on the rich model, turning off the 20 features most related to gender drops AUC to 0.731 and the EOG to 0.020, but a fresh probe still reads gender at 0.658. The features most related to gender are risk features, and ablating them changes decisions without removing the information.
 
-## 10. Fairness audit and comparison (notebook 06)
-Source: `results/taiwan_{attr}_audit.csv`, `_tradeoff.csv`
-| Dataset | Gap | Value [95% interval] | Chance level | p-value |
+## 10. Fairness comparison (notebook 06)
+Source: `{dataset}_{attr}_tradeoff.csv`. Test AUC, EOG [95% interval], DPD.
+
+**Home Credit, rich inputs, gender** (original EOG 0.070)
+| Method | Test AUC | EOG [95% interval] | DPD | Needs gender |
 |---|---|---|---|---|
-| Taiwan, female | EOG | 0.0466 [0.013, 0.113] | 0.027 | 0.149 |
-| Taiwan, female | DPD | 0.0225 [0.003, 0.051] | 0.021 | 0.456 |
-| Taiwan, female | TPR gap | 0.0466 [0.004, 0.113] | 0.025 | 0.149 |
-| Taiwan, female | FPR gap | 0.0158 [0.001, 0.043] | 0.009 | 0.211 |
-| Taiwan, age40 | EOG | 0.0142 [0.005, 0.086] | 0.029 | 0.797 |
+| original model | 0.7622 | 0.070 [0.040, 0.097] | 0.046 | no |
+| reweighting (L14 p27–30) | 0.7598 | 0.012 [0.009, 0.035] | 0.020 | in training |
+| group cutoffs (L14 p41–44) | 0.7622 | 0.017 [0.013, 0.044] | 0.024 | at decision time |
+| fairness penalty λ=1 (L14 p31–40) | 0.7501 | 0.021 [0.003, 0.053] | 0.010 | in training |
+| fairness penalty λ=5 | 0.7450 | 0.053 [0.019, 0.083] | 0.002 | in training |
+| fairness penalty λ=25 | 0.6870 | 0.005 [0.002, 0.029] | 0.008 | in training |
+| LEACE | 0.7459 | 0.021 [0.017, 0.041] | 0.028 | to fit the edit |
+| LEACE within default groups | 0.7448 | 0.011 [0.008, 0.039] | 0.016 | to fit the edit |
 
-The transformer's gaps before any edit are not distinguishable from what shuffled group labels give. This sets the framing: on Taiwan there is little unfairness to remove, so the report's Taiwan claim is about what the tools show, not about a fairness gain.
+**Home Credit, rich inputs, age 40+** (original EOG 0.137)
+| Method | Test AUC | EOG [95% interval] | DPD |
+|---|---|---|---|
+| original model | 0.7622 | 0.137 [0.109, 0.169] | 0.073 |
+| reweighting | 0.7566 | 0.100 [0.074, 0.131] | 0.057 |
+| group cutoffs | 0.7622 | 0.010 [0.002, 0.033] | 0.009 |
+| fairness penalty λ=1 | 0.7321 | 0.004 [0.002, 0.038] | 0.008 |
+| LEACE | 0.7369 | 0.049 [0.024, 0.080] | 0.033 |
+| LEACE within default groups | 0.7369 | 0.018 [0.011, 0.047] | 0.022 |
 
-AUC by group: 0.751 (men), 0.779 (women). xAUC: 0.762 and 0.768.
+**Payment-only models:** Taiwan gender: nothing is distinguishable from the original (all EOG intervals overlap). Home Credit gender: the same, the original gap is only 0.027. Home Credit age (original 0.050): group cutoffs 0.015 at no AUC cost, LEACE 0.015 at −0.036 AUC, penalty 0.031 to 0.039 at −0.03 to −0.04.
 
-| Dataset | Method | Test AUC | EOG [95% interval] | DPD | Uses gender at decision time? |
-|---|---|---|---|---|---|
-| Taiwan | original model | 0.7672 | 0.047 [0.014, 0.115] | 0.0225 | no |
-| Taiwan | group cutoffs | 0.7672 | 0.079 [0.020, 0.144] | 0.0049 | yes |
-| Taiwan | reweighting | 0.7657 | 0.038 [0.009, 0.104] | 0.0253 | training only |
-| Taiwan | fairness penalty λ=1 | 0.7619 | 0.072 [0.018, 0.130] | 0.0197 | training only |
-| Taiwan | fairness penalty λ=5 | 0.7589 | 0.054 [0.012, 0.119] | 0.0206 | training only |
-| Taiwan | fairness penalty λ=25 | 0.7534 | 0.045 [0.010, 0.108] | 0.0216 | training only |
-| Taiwan | LEACE | 0.7563 | 0.067 [0.016, 0.140] | 0.0017 | fit only |
-| Taiwan | LEACE within default groups | 0.7626 | 0.060 [0.015, 0.128] | 0.0178 | fit only |
+Reading: on the rich model, steering inside the model works about as well as the standard fixes at closing the gap, and it needs no retraining. It is not the cheapest: for gender, reweighting reaches the same gap for 0.002 AUC against 0.017 for LEACE, and group cutoffs cost nothing but use the attribute at decision time. For age, reweighting fails and LEACE within default groups is competitive with the penalty (0.018 at 0.737 against 0.004 at 0.732). The comparison rests on one seed for the retrained methods.
 
-Every EOG interval overlaps every other. No method is distinguishable from the original model on equalized odds. LEACE and group cutoffs do reduce DPD (denial-rate gap), LEACE at a cost of 0.011 AUC and group cutoffs at no AUC cost.
+## 11. What the results say
+1. **The models are sound.** Each transformer matches or beats its tree baseline, with seed noise near 0.001.
+2. **Payment history alone does not make a model rebuild gender.** On both datasets the trained model's probe equals its untrained copy, and the tools read gender easily from a model that was given it (0.94 to 1.00).
+3. **Realistic inputs do.** With application and credit-bureau fields the probe rises from 0.616 (untrained) to 0.697 for gender and from 0.705 to 0.805 for age, and the model's fairness gaps become large and significant.
+4. **Removing the attribute direction then closes most of the gap** (about 70%, all three seeds), but it costs accuracy because that direction is close to the risk direction in every model we looked at, and a simple reweighting baseline is cheaper for gender.
+5. **Limits:** linear erasure leaves the attribute readable by an MLP; TCAV was unstable; the mitigation comparison is single-seed; Taiwan's gaps are within noise.
 
-## 11. What the Taiwan results say, in four sentences
-1. The transformer matches the tabular baselines (0.767 vs 0.774).
-2. Gender is no more readable from the trained model than from an untrained copy or the raw features, while the same tools read it clearly from a model that was given gender.
-3. The only gender-related direction is the risk direction (cosine −0.90), so removing it trades accuracy for equal denial rates and does not improve equalized odds.
-4. The baseline gaps are within noise on 4,500 test customers, so Taiwan cannot show a fairness gain; Home Credit (about 43,700 test applicants, larger gaps in section 4) is the dataset that can.
-
-## 12. Architecture sweep on Taiwan (`scripts/sweep_taiwan.py`, Dec 16)
+## 12. Architecture sweep on Taiwan (`scripts/sweep_taiwan.py`, Dec 16, cloud CPU run)
 Source: `results/taiwan_sweep.csv` (21 variants, one seed each), `results/taiwan_sweep_tree_reference.csv`, figure `results/figures/taiwan_sweep.png`. For scale: the three seeds of the base model differ by about 0.001 in AUC, and the gender probe's 95% interval is about ±0.017.
 
 **Payment history only, 18 variants** (width 32 to 256, depth 1 to 6, 1/4/8 attention heads, dropout 0/0.1/0.3, learning rate 3e-4/1e-3/3e-3, weight decay 0.01/0.1):

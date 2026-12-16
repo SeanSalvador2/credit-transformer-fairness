@@ -1,6 +1,6 @@
 dataset,model,seed,val_auc,test_auc
-taiwan,transformer (trained),42,0.7639,0.7672
+taiwan,transformer (trained),42,0.7643,0.7679
 taiwan,transformer (untrained),42,0.3814,0.3866
-taiwan,transformer (trained),43,0.762,0.7667
-taiwan,transformer (trained),44,0.763,0.7678
-taiwan,leak control (sees gender),42,0.7655,0.7701
+taiwan,transformer (trained),43,0.7606,0.7652
+taiwan,transformer (trained),44,0.764,0.7671
+taiwan,leak control (sees gender),42,0.7643,0.7671
