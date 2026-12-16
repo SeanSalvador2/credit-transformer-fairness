@@ -9,11 +9,12 @@ Last updated: Dec 14, 2026 (rewritten for the Dec 20 deadline). The Nov 7 versio
 | Data, EDA, baselines, proxy check | 01 | built and tested in November; ☐ run on Bouchet |
 | Taiwan transformer + controls | 02 | ☑ run on real Taiwan data Dec 15 (cloud run) |
 | Probes, TCAV, steering (either dataset) | 03 | ☑ Taiwan (gender and age) Dec 15; ☐ `"hc"` |
-| Home Credit transformer + controls, payment history only | 04, `INPUTS = "payments"` | built Dec 14, code-tested on a small stand-in; ☐ run on GPU |
-| Home Credit transformer + controls, **rich inputs** (application form, bureau, cards, earlier applications) | 04, `INPUTS = "rich"` | added Dec 15, code-tested on a small stand-in; ☐ run on GPU |
-| SAE (either dataset) | 05 | ☑ Taiwan Dec 15; ☐ Home Credit |
-| Fairness audit + standard mitigations (either dataset) | 06 | ☑ Taiwan (gender and age) Dec 15; ☐ Home Credit |
-| Report | `docs/report/` | draft with Taiwan results, tables and figures (Dec 15); ☐ Home Credit results, final discussion, your own wording |
+| Home Credit transformer + controls, payment history only | 04, `INPUTS = "payments"` | ☑ run on Bouchet Dec 16 (3 seeds) |
+| Home Credit transformer + controls, **rich inputs** (application form, bureau, cards, earlier applications) | 04, `INPUTS = "rich"` | ☑ run on Bouchet Dec 16 (3 seeds) |
+| SAE (either dataset) | 05 | ☑ Taiwan, Home Credit payments, Home Credit rich (Bouchet, Dec 16) |
+| Fairness audit + standard mitigations (either dataset) | 06 | ☑ all three models, gender and age (Bouchet, Dec 16) |
+| Field ablation on the rich-input model (which inputs make it encode gender) | `scripts/rich_field_ablation.py` via `scripts/run_extras.sbatch` | written Dec 16, code-tested on stand-in; ☐ run on GPU |
+| Report | `docs/report/` | draft with all three models written in (Dec 16); ☐ related work, field ablation subsection, compile on Overleaf, your own wording |
 
 ### Added Dec 15: the rich-input Home Credit model
 **Why.** Taiwan showed that payment history alone carries almost no gender signal, so the tools had little to find. A real lender's model also sees the application form and the applicant's other credit. Those fields (occupation, employer type, family status, income) say much more about who the applicant is, so this is the realistic place for gender to leak in.
@@ -27,7 +28,7 @@ Last updated: Dec 14, 2026 (rewritten for the Dec 20 deadline). The Nov 7 versio
 
 Whatever the outcome, the side-by-side of payment-only and rich inputs is the paper's main comparison. Run order: `SETUP.md`, last section.
 
-"Code-tested on stand-in data" means every cell ran without errors on made-up data with the same columns. **Update Dec 15:** notebooks 02, 03, 05 and 06 have now been run on the real Taiwan data; the numbers are in `RESULTS.md` sections 5 to 11 and the notebooks with outputs are in `notebooks/executed/`. Home Credit (notebooks 01-B, 04, then 03/05/06 with `DATASET = "hc"`) has only been code-tested on stand-in data and still needs a GPU run.
+"Code-tested on stand-in data" means every cell ran without errors on made-up data with the same columns. **Update Dec 15:** notebooks 02, 03, 05 and 06 have now been run on the real Taiwan data; the numbers are in `RESULTS.md` sections 5 to 11 and the notebooks with outputs are in `notebooks/executed/`. **Update Dec 16:** the whole pipeline ran on Bouchet for all three models (`scripts/run_all.sbatch`); `RESULTS.md` sections 5 to 11 quote that run. Still to run: `scripts/run_extras.sbatch` (field ablation on the rich-input model).
 
 ## Day by day
 | Day | Goal | Notebooks | Needs |

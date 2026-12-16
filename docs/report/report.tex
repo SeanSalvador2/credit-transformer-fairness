@@ -16,9 +16,8 @@
 \usepackage{enumitem}
 \setlist{nosep, leftmargin=*}
 
-% DRAFT STATUS (Dec 15): Taiwan results are real and filled in. Everything about Home Credit is a red \todo until
-% the Bouchet run is done. Tables are generated from results/*.csv by scripts/make_report_assets.py; rerun it after
-% the Home Credit notebooks and the tables and the two compare_* figures pick up the new rows by themselves.
+% DRAFT STATUS (Dec 16): all three models (Taiwan, Home Credit payments, Home Credit rich) are filled in from the Bouchet run. Remaining red \todo items: related work, the field ablation subsection, feature count, AI-use statement.
+% Tables are generated from results/*.csv by scripts/make_report_assets.py. Never compiled yet: expect small LaTeX fixes.
 % The prose is a draft: rewrite it in your own words and make sure you can explain every number (course policy, L01 p9).
 \usepackage{adjustbox}
 % red placeholder: every \todo must be gone before submitting
@@ -38,7 +37,7 @@
 \maketitle
 
 \begin{abstract}
-Lenders are starting to score applicants with sequence models that read raw payment histories. These models are never given gender, but nothing stops them from rebuilding it from correlated inputs. We audit small credit-history transformers for gender (and age) in three steps: is the attribute \emph{encoded} in the model's summary vector (probes), is the prediction \emph{sensitive} to it (TCAV), and is it \emph{used}, and at what cost can it be removed (projection, LEACE, steering)? Every step is run next to an untrained copy, a ceiling model, random directions, and a twin model that is deliberately given gender. On the Taiwan credit-card data the trained model encodes gender no better than its untrained copy (probe AUC 0.556 vs.\ 0.556), while the same probe reads the twin model at 0.88. The only gender-related direction in the model is the default-risk direction (cosine $-0.90$), so erasing it equalizes denial rates but costs 0.011 AUC and does not improve equalized odds. \todo{One or two sentences on Home Credit with payment-only and with rich inputs: does gender become more readable (probe AUC vs.\ floor), and does removal help there?} \todo{One-line takeaway once both datasets are in.}
+Lenders are starting to score applicants with sequence models that read raw payment histories. These models are never given gender, but nothing stops them from rebuilding it from correlated inputs. We audit small credit-history transformers for gender (and age) in three steps: is the attribute \emph{encoded} in the model's summary vector (probes), is the prediction \emph{sensitive} to it (TCAV), and is it \emph{used}, and at what cost can it be removed (projection, LEACE, steering)? Every step is run next to an untrained copy, a ceiling model, random directions, and a twin model that is deliberately given gender. When the model sees only payment histories, on both the Taiwan credit-card data and Home Credit, the trained model encodes gender no better than its untrained copy (probe AUC 0.553 vs.\ 0.556 and 0.532 vs.\ 0.537), while the same probe reads the twin model at 0.94 or higher. When the Home Credit model also receives the application form and credit-bureau summaries, training does make gender more readable (0.697 vs.\ 0.616 untrained) and the model shows a significant equalized-odds gap of 0.070. Linear erasure (LEACE) then cuts that gap by about 70\% in all three seeds, where on Taiwan it made the gap larger. It is not free: in every model the gender direction is close to the default-risk direction (cosine $-0.72$ to $-0.92$), so erasure costs 0.016 AUC, and plain reweighting of the training data reaches a similar gap at a cost of 0.002. What a model can leak depends on what it is fed, and looking inside the model tells us when erasure can help, but it does not beat the standard mitigations here.
 \end{abstract}
 
 \section{Introduction}
@@ -56,7 +55,7 @@ A recurring problem with this kind of audit is that every tool can give a number
   \item A comparison of removal methods inside the model (probe-direction projection, mean-difference projection, LEACE, label-conditional LEACE) and against standard fairness mitigations, with uncertainty on every fairness number.
   \item A simple diagnostic, the cosine between the attribute direction and the default direction, that predicts what erasure will do before running it.
 \end{itemize}
-On Taiwan the answer is a well-controlled negative: gender is not encoded beyond what the raw inputs carry, and the ``gender direction'' is the risk direction. \todo{One sentence on what Home Credit adds.}
+With payment history as the only input the answer is a well-controlled negative on both datasets: gender is not encoded beyond what the raw inputs carry, and the ``gender direction'' is the risk direction. With realistic application inputs the answer changes: the model encodes gender and age well above its untrained floor, its fairness gaps are significant, and erasure reduces them at a measurable accuracy cost.
 
 \section{Related work}
 % Sources and one-line summaries: docs/literature/literature_review_short.md (section 3 lists the closest papers).
@@ -69,9 +68,9 @@ On Taiwan the answer is a well-controlled negative: gender is not encoded beyond
 \section{Data}
 We use the Taiwan credit-card default data \citep{yeh2009comparisons} (30{,}000 customers, six monthly records each; default rate 22.1\%, 60.4\% women) and Home Credit Default Risk \citep{homecredit2018} (291{,}639 applicants with payment history, up to 128 installment-payment records each; default rate 8.2\%, 66.2\% women). Women default less often than men in both: 20.8\% vs.\ 24.2\% in Taiwan and 7.1\% vs.\ 10.4\% in Home Credit. Gender and age are never model inputs; they serve as probe labels and to compute fairness metrics. Splits are 70/15/15, stratified on the label, and fixed across all experiments. \todo{Reuse Table 1 and Figure 1 (eda.png) from the proposal.}
 
-\paragraph{Two input sets on Home Credit.} The \emph{payment-only} model sees only the installment records. This is the clean test of whether gender can leak through repayment behavior alone. The \emph{rich-input} model also receives one extra token that summarizes the application form (income, loan size, employment length, family size, occupation, employer type, housing, three external credit scores) and the applicant's other credit (credit-bureau loans, credit-card months, earlier applications): \todo{number} features in total. Gender and date of birth are excluded. Occupation, employer type and family status are kept, as in public Home Credit models, and are the obvious candidates for carrying gender.
+\paragraph{Two input sets on Home Credit.} The \emph{payment-only} model sees only the installment records. This is the clean test of whether gender can leak through repayment behavior alone. The \emph{rich-input} model also receives one extra token that summarizes the application form (income, loan size, employment length, family size, occupation, employer type, housing, three external credit scores) and the applicant's other credit (credit-bureau loans, credit-card months, earlier applications): \todo{84; confirm against the count notebook 04 prints} features in total. Gender and date of birth are excluded. Occupation, employer type and family status are kept, as in public Home Credit models, and are the obvious candidates for carrying gender.
 
-\paragraph{How much do the inputs give away?} Before training any transformer, a gradient-boosted tree guesses gender from the model inputs. From payment-history summaries it reaches AUC 0.583 (Taiwan) and 0.557 (Home Credit); for age $\geq 40$, 0.558 and 0.647. \todo{From the rich inputs: gender AUC, age AUC (results/hc\_rich\_proxy.csv).} These numbers are the reference for how much a model \emph{could} encode.
+\paragraph{How much do the inputs give away?} Before training any transformer, a gradient-boosted tree guesses gender from the model inputs. From payment-history summaries it reaches AUC 0.583 (Taiwan) and 0.557 (Home Credit); for age $\geq 40$, 0.558 and 0.647. From the rich inputs the same tree reaches 0.893 for gender and 0.921 for age: occupation, employer type, income and family fields give most of it away. These numbers are the reference for how much a model \emph{could} encode.
 
 \section{Method}
 
@@ -113,7 +112,7 @@ Let $\Delta_z$ be the mean difference of $h_L$ between the two groups and $\Delt
 
 \section{Results}
 % Every number comes from results/*.csv. Tables are generated: python scripts/make_report_assets.py
-Taiwan results are final (three seeds; 4{,}500 test customers). Home Credit rows appear in the tables once the notebooks are run.
+All numbers are from one GPU run of the full pipeline (three training seeds per model). Test sets have 4{,}500 customers (Taiwan) and 43{,}746 applicants (Home Credit). Unless a table says otherwise, single-model numbers are for seed 42.
 
 \subsection{The models are competitive with tree baselines}
 \begin{table}[h]
@@ -122,7 +121,7 @@ Taiwan results are final (three seeds; 4{,}500 test customers). Home Credit rows
 \centering\small
 \input{tables/auc}
 \end{table}
-On Taiwan the transformer reaches 0.767 against 0.774 for the best tree baseline (Table~\ref{tab:auc}), which matches the common finding that deep models tie with trees on tabular data \citep{grinsztajn2022why}. Giving the model gender (leak control) adds 0.003 AUC: once the payment history is known, gender says almost nothing more about default. \todo{Home Credit, payment-only and rich: AUC vs.\ baseline; how much the rich inputs add.}
+On Taiwan the transformer reaches 0.767 against 0.774 for the best tree baseline (Table~\ref{tab:auc}), which matches the common finding that deep models tie with trees on tabular data \citep{grinsztajn2022why}. On Home Credit the payment-only transformer reaches 0.644 against 0.635 for the best tree on payment summaries, and the rich-input transformer reaches 0.762 against 0.754 for a tree on the same per-applicant fields. Payment history alone is a weak predictor on Home Credit; the application and bureau fields add 0.12 AUC. Giving a model gender (leak control) adds nothing on Taiwan, 0.012 on Home Credit with payments only, and 0.002 with rich inputs: once the other inputs are rich, gender says almost nothing more about default.
 
 \paragraph{Model size does not matter here.} We trained 18 variants of the Taiwan model (width 32 to 256, depth 1 to 6, 1 to 8 attention heads, three dropout rates, three learning rates, two weight decays; Appendix Table~\ref{tab:sweep}). Test AUC stays between 0.760 and 0.769, with the smallest model (15k parameters) at 0.769 and models above 400k parameters slightly worse. No variant beats the base model by more than seed noise. Every finding below holds for every variant: the gender probe on the trained model matches its untrained copy (0.54 to 0.57 for both), the gender direction has cosine between $-0.74$ and $-0.97$ with the default direction, and LEACE lowers AUC and raises the equalized-odds gap. Adding three customer fields (credit limit, education, marital status) as an extra token raises AUC to 0.777, above the best tree baseline, and makes age readable (probe 0.69) but gender only slightly more (0.59, again equal to the untrained copy).
 
@@ -141,18 +140,18 @@ On Taiwan the transformer reaches 0.767 against 0.774 for the best tree baseline
 \input{tables/probes}
 \end{adjustbox}
 \end{table}
-\textbf{Taiwan: no more than in the inputs.} A linear probe reads gender from the trained model at AUC 0.556 [0.539, 0.573]. The untrained copy gives 0.556, and a tree on the raw payment summaries gives 0.583 (Table~\ref{tab:probes}, Figure~\ref{fig:probe}). An MLP probe does no better (0.555). Training the model to predict default did not make gender easier to read. This is not a failure of the probe: on the twin model that receives gender, the same probe reads 0.878 (linear) and 0.954 (MLP). Age $\geq 40$ behaves the same way (0.549 trained, 0.552 untrained). The ceiling model, trained directly on gender, only reaches 0.550, below the tree proxy, so we use the larger of the two as the reference.
+\textbf{Payment history only: no more than in the inputs.} On Taiwan a linear probe reads gender from the trained model at AUC 0.553 [0.535, 0.571]. The untrained copy gives 0.556, and a tree on the raw payment summaries gives 0.583 (Table~\ref{tab:probes}, Figure~\ref{fig:probe}). An MLP probe does no better (0.550). Training the model to predict default did not make gender easier to read. This is not a failure of the probe: on the twin model that receives gender, the same probe reads 0.938 (linear) and 0.964 (MLP). Age $\geq 40$ behaves the same way (0.554 trained, 0.552 untrained). The ceiling model, trained directly on gender, only reaches 0.55, below the tree proxy, so we use the larger of the two as the reference. The payment-only Home Credit model repeats the pattern with ten times more data and intervals three times narrower: gender 0.532 [0.527, 0.538] trained against 0.537 untrained, age 0.622 against 0.622, and 0.999 on the twin model.
 
-\todo{Home Credit: the same paragraph for payment-only and rich inputs. The key comparison is Figure~\ref{fig:compare}: does the gap between the trained model and its untrained floor open up when the inputs are rich?}
+\textbf{Rich inputs: training adds gender.} The rich-input model is different (Figure~\ref{fig:compare}). The gender probe reads 0.697 [0.692, 0.702] on the trained model against 0.616 on its untrained copy, and age reads 0.805 against 0.705. The gap holds at the last layer in all three seeds (0.659, 0.685, 0.660 trained against 0.600, 0.603, 0.590 untrained; Table~\ref{tab:seeds}). The model still encodes far less than its inputs contain (tree proxy 0.893 for gender, 0.921 for age), and readability falls with depth (0.697, 0.672, 0.659 over the three layers): the model keeps the part of gender that travels with risk and drops the rest.: does the gap between the trained model and its untrained floor open up when the inputs are rich?}
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.8\linewidth]{compare_gender_probe.png}
-\caption{Gender probe AUC across datasets and input sets. \todo{Regenerate after the Home Credit runs; currently Taiwan only.}}
+\caption{Gender probe AUC across datasets and input sets: trained model, untrained copy (floor), and what a tree can read from the raw inputs.}
 \label{fig:compare}
 \end{figure}
 
 \subsection{Q2: Is the prediction sensitive to it?}
-At the last layer of the Taiwan model the TCAV score for gender is 0.467, not different from CAVs fit on random labels ($p = 0.059$), and it is 0.47, 0.15 and 0.78 across the three seeds (Table~\ref{tab:seeds}). The mean cosine between the gradient of the output and the probe direction is at most 0.06 in size at any layer. The probe direction is nearly orthogonal to what the output responds to, so TCAV with a probe-based CAV says little here; we report it for completeness and rely on the interventions below. \todo{Home Credit TCAV, same format.}
+TCAV did not give a usable answer on any of the three models. Within one model the score is often significantly different from CAVs fit on random labels (for example 0.19 on Taiwan, $p = 0.003$, and 0.78 on the rich-input model, $p < 0.001$, at the last layer). Across training seeds, however, the last-layer score is 0.19, 0.19, 0.33 on Taiwan, 0.03, 0.17, 0.68 on Home Credit with payments only, and 0.78, 0.04, 0.09 with rich inputs (Table~\ref{tab:seeds}): its side of 0.5 is not stable. The reason is visible in the effect size. The mean cosine between the gradient of the output and the probe direction is at most 0.06 in size at any layer of any model, so the score counts the signs of numbers that are nearly zero. Even on a twin model that is given gender the score swings between layers (0.96, 0.30, 0.96 on the rich-input twin). A significant TCAV test within one model is therefore not evidence here, and we rely on the interventions below.
 
 \subsection{Q3: Is it used, and what does removing it cost?}
 \begin{table}[h]
@@ -169,15 +168,15 @@ At the last layer of the Taiwan model the TCAV score for gender is 0.467, not di
 \centering\small
 \input{tables/alignment}
 \end{table}
-Table~\ref{tab:removal} gives the Taiwan results. Three things stand out.
+We start with Taiwan (top block of Table~\ref{tab:removal}). Three things stand out.
 
 \emph{Projecting out the probe direction does nothing}: zero decisions flip and a fresh probe still reads 0.550. The probe direction is the best direction for \emph{reading} gender, which is not the direction along which the groups differ most \citep{kumar2022probing}.
 
-\emph{LEACE does erase the linear signal} (re-probe 0.495) and nearly equalizes denial rates (statistical-parity gap 0.0225 $\to$ 0.0017), but it costs 0.011 AUC, flips 6.3\% of decisions, and the equalized-odds gap goes \emph{up}, from 0.047 to 0.067. It goes up in all three seeds (Table~\ref{tab:seeds}). Removing a random direction changes nothing (0.04\% flips), so the effect is specific to the gender direction.
+\emph{LEACE does erase the linear signal} (re-probe 0.489) and nearly equalizes denial rates (statistical-parity gap 0.0225 $\to$ 0.0036), but it costs 0.010 AUC, flips 6.5\% of decisions, and the equalized-odds gap goes \emph{up}, from 0.052 to 0.095. It goes up in all three seeds (Table~\ref{tab:seeds}). Removing a random direction changes almost nothing (0.1\% flips), so the effect is specific to the gender direction.
 
-\emph{The reason is in Table~\ref{tab:align}}: the gender mean-difference direction has cosine $-0.90$ with the default direction ($-0.96$ and $-0.84$ in the other seeds), and the groups sit only 0.11 standard deviations apart along it. Women default less in this data, so on average they sit slightly lower on the model's risk axis. That small shift is the only thing a linear tool can find, and erasing it removes part of the risk score. Pushing activations along the direction confirms this (Figure~\ref{fig:push}): predicted default moves from about 0.66 to 0.07 for both groups alike. Label-conditional LEACE, which keeps the part of the group difference explained by default, is cheaper (0.005 AUC) but does not improve equalized odds either. For age $\geq 40$ the cosine is 0.04 and there is nothing to remove: LEACE leaves AUC and both gaps unchanged.
+\emph{The reason is in Table~\ref{tab:align}}: the gender mean-difference direction has cosine $-0.88$ with the default direction, and the groups sit only 0.11 standard deviations apart along it. Women default less in this data, so on average they sit slightly lower on the model's risk axis. That small shift is the only thing a linear tool can find, and erasing it removes part of the risk score. Pushing activations along the direction confirms this (Figure~\ref{fig:push}): mean predicted default moves from about 0.68 to 0.07 for both groups alike. Label-conditional LEACE, which keeps the part of the group difference explained by default, is cheaper (0.003 AUC) but does not improve equalized odds either. For age $\geq 40$ the groups are only 0.05 standard deviations apart and there is nothing to remove: LEACE leaves AUC and both gaps unchanged.
 
-The known-answer control shows the limits of a linear edit. On the twin model, LEACE takes the linear re-probe from 0.878 to 0.530, but an MLP probe still reads 0.952, and erasing at every token position of layer 1 leaves the last layer at 0.874: later layers rebuild the attribute. We therefore say ``linearly erased'', never ``removed'' \citep{ravfogel2022linear}.
+The known-answer control shows the limits of a linear edit. On the Taiwan twin model, LEACE takes the linear re-probe from 0.930 to 0.518, but an MLP probe still reads 0.976, and erasing at every token position of layer 1 leaves the last layer at 0.914: later layers rebuild the attribute. We therefore say ``linearly erased'', never ``removed'' \citep{ravfogel2022linear}.
 
 \begin{figure}[h]
 \centering
@@ -193,10 +192,21 @@ The known-answer control shows the limits of a linear edit. On the twin model, L
 \input{tables/seeds}
 \end{adjustbox}
 \end{table}
-\todo{Home Credit, payment-only and rich: the same three observations. Prediction to test: if the rich-input model has a gender direction that is \emph{not} aligned with risk (cosine well below 0.9 in size, larger gap in SD), LEACE should be cheap there and should reduce the gaps. Figure: compare\_leace\_cost.png.}
+\textbf{Home Credit, payments only.} The gender result matches Taiwan: there is little to erase (gap 0.08 standard deviations, cosine $-0.72$), LEACE costs 0.008 AUC, and the equalized-odds gap does not improve in any seed (0.027 $\to$ 0.027, 0.018 $\to$ 0.043, 0.010 $\to$ 0.019). Age is a useful contrast. The model encodes age no better than its untrained copy, yet the age gap in decisions is real (equalized-odds gap 0.050, $p < 0.01$), because older applicants default less and the model's risk axis reflects that (cosine $-0.84$). LEACE at the last layer brings the gap to 0.015 but AUC falls from 0.643 to 0.607, a quarter of what the model gains over guessing.
+
+\textbf{Home Credit, rich inputs.} Here erasure does what it is meant to do (Figure~\ref{fig:leace}). LEACE lowers the equalized-odds gap for gender from 0.070 to 0.021, and from 0.055 to 0.014 and 0.013 in the other two seeds, while removing a random direction leaves it at 0.070. Label-conditional LEACE, which targets equalized odds directly, reaches 0.011. For age the gap goes from 0.137 to 0.049 with LEACE and to 0.018 with the conditional variant. The linear re-probe drops to chance (0.503).
+
+Our prediction for this model was wrong in an informative way. We expected rich inputs to give gender a direction of its own, apart from risk, that could be removed cheaply. Instead the alignment is the strongest of the three models (cosine $-0.92$ for gender and $-0.95$ for age, with gaps of 0.27 and 0.52 standard deviations; Table~\ref{tab:align}). The model keeps gender and age to the extent that they predict default, so erasure costs 0.016 AUC for gender and 0.025 for age. Two further checks limit what the edit can claim. An MLP probe still reads gender at 0.634 after LEACE (0.662 before), so the information is hidden from linear readers only. And projecting out the probe direction, even eight times in a row, lowers the linear re-probe only to 0.590 and leaves AUC and the gap unchanged: the direction that best \emph{reads} gender is not the one the output uses \citep{kumar2022probing}. Swapping each applicant's activation toward the other group's mean flips 1.8\% of decisions, against 0.1\% for a random direction of the same length, so the output does depend on the gender mean-difference direction.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.9\linewidth]{compare_leace_cost.png}
+\caption{What LEACE does to accuracy and to the equalized-odds gap on each model (gender, last layer).}
+\label{fig:leace}
+\end{figure}
 
 \subsection{What carries gender? (SAE)}
-The Taiwan SAE reconstructs the activations well (variance explained 0.998, 5 dead features of 512) but is not very sparse (73 active features per customer). Its best single feature separates gender at AUC 0.547 (0.543 $\pm$ 0.005 over three SAE seeds), no better than the linear probe (0.549), and the features that rank highest for gender are risk features: for example one that fires on customers with clean recent payment status, with a 10.5\% default rate among its top 200 customers. Ablating the top 20 leaves the re-probe at 0.544, the same as ablating 20 random features. The SAE agrees with the alignment result and adds no separate gender feature. \todo{Home Credit SAE; with rich inputs, check whether top features line up with occupation or employer type.}
+The SAEs reconstruct the activations well (variance explained 0.995 to 0.998) but are not very sparse: 76 of 512 features are active per customer on Taiwan, and 97 to 101 on Home Credit. On no model does a single feature carry gender. The best feature separates gender at AUC 0.538 on Taiwan (0.540 $\pm$ 0.003 over three SAE seeds; 0.530 on the untrained model; linear probe 0.553), at 0.518 on Home Credit with payments only (0.519 untrained), and at 0.572 on the rich-input model (0.533 untrained; linear probe 0.659). On the rich-input model the features that rank highest for gender are risk features, with default AUC between 0.37 and 0.64. Ablating the top 20 lowers AUC to 0.731 and the equalized-odds gap to 0.020, but a fresh probe still reads gender at 0.658, the same as after ablating 20 random features. So the ablation changes decisions by removing risk information and does not remove gender. The SAE agrees with the alignment result and adds no separate gender feature. We did not map features back to input fields such as occupation; the field ablation in Section~\ref{sec:fields} asks that question directly.
 
 \subsection{Comparison with standard mitigations}
 \begin{table}[h]
@@ -219,28 +229,40 @@ The Taiwan SAE reconstructs the activations well (variance explained 0.998, 5 de
 \caption{Taiwan: accuracy against the equalized-odds gap for each method, with 95\% intervals.}
 \label{fig:tradeoff}
 \end{figure}
-The Taiwan model's gaps before any edit are not distinguishable from zero (Table~\ref{tab:audit}): the equalized-odds gap is 0.047 against 0.027 under shuffled group labels ($p = 0.149$). This agrees with \citet{hurlin2024fairness}, who find that few fairness tests reject on this data once gender is excluded. It also bounds what any mitigation can show. In Table~\ref{tab:tradeoff} and Figure~\ref{fig:tradeoff} every method's equalized-odds interval overlaps every other's. What does separate the methods is the statistical-parity gap, which LEACE and group cutoffs cut to under 0.005, and accuracy, where LEACE and a strong penalty cost about 0.01 AUC and group cutoffs cost nothing but need gender at decision time.
+The Taiwan model's gaps before any edit are not distinguishable from zero (Table~\ref{tab:audit}): the equalized-odds gap is 0.052 against 0.027 under shuffled group labels ($p = 0.11$). This agrees with \citet{hurlin2024fairness}, who find that few fairness tests reject on this data once gender is excluded. It also bounds what any mitigation can show. In Table~\ref{tab:tradeoff} and Figure~\ref{fig:tradeoff} every Taiwan method's equalized-odds interval overlaps every other's. What does separate the methods there is the statistical-parity gap, which LEACE and group cutoffs cut to under 0.005, and accuracy, where LEACE and the penalty cost about 0.01 AUC and group cutoffs cost nothing but need gender at decision time.
 
-\todo{Home Credit: with 43{,}746 test applicants (check the exact number) the intervals are about three times narrower. State whether the baseline gap is significant, and where LEACE lands relative to the penalty and group cutoffs.}
+Home Credit has ten times more test applicants, and its gaps are measurable. With payments only the gender gap is small but significant (0.027, $p = 0.04$) and no method moves it outside its interval. With rich inputs the gap is 0.070 [0.042, 0.104] for gender and 0.137 [0.106, 0.169] for age (both $p < 0.01$), and the methods separate (Figure~\ref{fig:tradeoffrich}). For gender, reweighting the training data is the best trade: gap 0.012 at a cost of 0.002 AUC. Group cutoffs reach 0.017 at no cost but use gender at decision time. LEACE (0.021) and conditional LEACE (0.011) reach similar gaps without retraining and without gender at decision time, but cost 0.016 to 0.017 AUC, about the same as the penalty with $\lambda = 1$ (gap 0.021, cost 0.012). For age the ranking changes: reweighting barely helps (0.137 $\to$ 0.100), and the low gaps come from group cutoffs (0.010), the penalty (0.004 at a cost of 0.030 AUC) and conditional LEACE (0.018 at a cost of 0.025). The penalty is not monotone in $\lambda$ for gender (gap 0.021, 0.053, 0.004 for $\lambda = 1, 5, 25$), which we read as single-run noise: this comparison uses one training seed per method, and only the LEACE rows are backed by three seeds.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\linewidth]{hc_rich_female_tradeoff.png}
+\caption{Home Credit, rich inputs: accuracy against the equalized-odds gap for each method, with 95\% intervals.}
+\label{fig:tradeoffrich}
+\end{figure}
+
+\subsection{Which inputs make the model encode gender?}
+\label{sec:fields}
+\todo{Fill in from results/hc\_rich\_field\_ablation.csv after scripts/run\_extras.sbatch: the rich-input model retrained with one group of fields hidden at a time (job, family, money and car, outside credit scores, other credit). For each: AUC, tree proxy, probe trained vs.\ untrained, gap before and after LEACE. Figure: hc\_rich\_field\_ablation.png. Delete this subsection if the run is not done in time, and delete the pointer to it at the end of the SAE subsection.}
 
 \section{Discussion and limitations}
 % DRAFT: this is the section the graders most want in your own voice.
-\textbf{What we can say.} On Taiwan, with payment history as the only input, the transformer does not encode gender beyond what an untrained network already exposes from the inputs, and what a linear tool calls the gender direction is the risk direction. Erasing it is not a fairness fix: it enforces equal denial rates by discarding real risk information, and equalized odds does not improve. The controls are what make this negative result worth reporting: the same tools find gender easily in a model that has it.
+\textbf{What we can say.} With payment history as the only input, on two datasets, the transformer does not encode gender beyond what an untrained network already exposes from the inputs. The controls are what make this negative result worth reporting: the same tools find gender easily in a model that has it. With realistic application inputs the model does encode gender and age beyond that floor, and its decisions show significant gaps. In all three models, what a linear tool calls the gender direction is close to the risk direction. This explains both outcomes of erasure. Where the group gap inside the model is small (payment-only models), erasing it throws away risk information and does not help equalized odds. Where the gap is large (rich inputs), erasing it does reduce the fairness gaps, in every seed, but the accuracy cost is the price of the alignment. Erasure is therefore not a free fix. On our data it is matched or beaten by reweighting for gender; its practical advantage is that it needs no retraining and no protected attribute at decision time, only labels to fit the edit.
 
 \textbf{What we cannot say.}
 \begin{itemize}
-  \item \emph{Small gaps, small test set.} With 4{,}500 test customers the Taiwan fairness gaps are within noise, so no claim about a fairness gain or loss on equalized odds is supported there.
-  \item \emph{Linear tools.} LEACE blocks linear readers only. The MLP re-probe on the known-answer model shows how much survives.
+  \item \emph{Small gaps on Taiwan.} With 4{,}500 test customers the Taiwan fairness gaps are within noise, so no claim about a fairness gain or loss on equalized odds is supported there. The claims about gains rest on Home Credit.
+  \item \emph{Linear tools.} LEACE blocks linear readers only. An MLP probe still reads gender at 0.634 on the rich-input model after erasure, and at 0.98 or more on the payment-only known-answer models.
   \item \emph{One location.} We edit the \texttt{[CLS]} vector. All-token erasure at an early layer is undone by later layers.
   \item \emph{Short sequences.} Taiwan has six time steps, which is hardly a sequence problem.
-  \item \emph{Inputs.} Public data and, on Taiwan, payment history only. \todo{What the rich-input Home Credit model changes about this point.}
+  \item \emph{Inputs.} Public data. The rich-input model is closer to a lender's inputs, but it summarizes the application and bureau tables into one token; a production model would read raw transactions, where proxies such as merchant type may behave differently.
+  \item \emph{One seed for the mitigation comparison.} Only the LEACE results are replicated over three training seeds.
   \item \emph{One decision rule,} one binary gender variable, and no intersection of gender and age.
-  \item \emph{TCAV} was unstable across seeds and is not evidence either way.
+  \item \emph{TCAV} changed sign across seeds on every model and is not evidence either way.
 \end{itemize}
-\todo{What you would do next: gender across the payment history (which records carry it), how few gender labels the audit needs, transaction-level data.}
+\textbf{Next steps.} Which input fields drive the encoding (Section~\ref{sec:fields}); where along the payment history any signal sits; how few gender labels are enough to fit the edit; three or more seeds for every mitigation; and a model on raw transactions.
 
 \section{Conclusion}
-\todo{3--4 sentences after Home Credit. Draft for Taiwan: a credit-history transformer that never sees gender does not rebuild it on Taiwan; the apparent gender direction is default risk, so erasure trades accuracy for parity without helping equalized odds; controls (floor, known-answer twin, random directions, alignment) are what make the audit readable.}
+A credit-history transformer that never sees gender does not rebuild it from payment histories alone, on either dataset. Given realistic application inputs it does, and its decisions then show significant gender and age gaps. In every model the attribute direction is close to the default-risk direction, so linear erasure trades accuracy for fairness: it made things worse where there was little to erase and cut the equalized-odds gap by about 70\% where there was something to erase, at a cost of 0.016 AUC. Standard reweighting did as well for gender at a lower cost. The controls (untrained floor, known-answer twin, random directions, the alignment cosine, and repeated seeds) are what make each of these statements readable, and they are the part of the audit we would carry over to a production model.
 
 \paragraph{Use of AI tools.} \todo{State how you used LLM assistance, per the course policy (L01 p9).}
 
