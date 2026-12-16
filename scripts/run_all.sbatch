@@ -20,6 +20,11 @@
 #   logs/run_all_<jobid>.out          full output, including the Python error if a step failed
 #   notebooks/executed/*.ipynb, *.html   every notebook with its outputs
 #
+# Without sbatch (for example inside a Jupyter GPU session, when the account allows only one job at a time):
+#   nohup bash scripts/run_all.sbatch > logs/run_all_manual.out 2>&1 &
+# It stops when that session ends; start it again in a new session and it continues.
+# Do not "git pull" while it is running: changing this file under a running copy can break the run.
+#
 # Options (put them in front of sbatch, e.g.  ONLY=taiwan sbatch scripts/run_all.sbatch)
 #   ONLY=<text>     run only the steps whose name contains this text (hc_rich, taiwan, 03_hc_female, ...)
 #   FORCE=1         rerun steps even if they are marked done
@@ -35,8 +40,10 @@
 #SBATCH --output=logs/run_all_%j.out
 #SBATCH --mail-type=END,FAIL
 
-# go to the project root (the folder sbatch was called from)
-cd "${SLURM_SUBMIT_DIR:-$(pwd)}"
+# make sure we are in the project root: stay if we are already there (run by hand with bash),
+# otherwise go to the folder sbatch was called from
+if [ ! -f scripts/run_all.sbatch ]; then cd "${SLURM_SUBMIT_DIR:-$(pwd)}"; fi
+if [ ! -f scripts/run_all.sbatch ]; then echo "Run this from the project root (the folder that has scripts/ and notebooks/)."; exit 1; fi
 mkdir -p logs/done notebooks/executed
 
 # load the conda environment (skipped quietly on machines without the module system)
@@ -93,9 +100,14 @@ analyze () {
 log "===== job ${SLURM_JOB_ID:-local} started on $(hostname) ====="
 FAILED=0
 
-# a full (not QUICK) notebook 04 run ends by saving the age-40 ceiling model; if that file is there, the run finished
+# is this a finished FULL run of notebook 04? A QUICK test run trains one seed and no age-40 ceiling model,
+# so we require three trained seeds in the results table on top of the files below
+full_run () { [ -f "results/$1_transformer_auc.csv" ] && [ "$(grep -c 'transformer (trained)' "results/$1_transformer_auc.csv")" -eq 3 ]; }
+
 if [ -z "$QUICK" ]; then
+    full_run hc &&
     already_done 04_hc      checkpoints/hc_seed44.pt checkpoints/hc_leak.pt checkpoints/hc_ceiling_age40.pt results/hc_transformer_auc.csv data/processed/hc_tensors.pt
+    full_run hc_rich &&
     already_done 04_hc_rich checkpoints/hc_rich_seed44.pt checkpoints/hc_rich_leak.pt checkpoints/hc_rich_ceiling_age40.pt results/hc_rich_transformer_auc.csv data/processed/hc_rich_tensors.pt
 fi
 already_done 02_taiwan checkpoints/taiwan_seed44.pt checkpoints/taiwan_leak.pt checkpoints/taiwan_ceiling_age40.pt data/processed/taiwan_tensors.pt
