@@ -91,3 +91,5 @@ credit_transformer_fairness/
 - `docs/literature/`: literature review and what it changed in the design
 - `docs/report/`: final report skeleton
 - `docs/proposal/proposal.pdf`: the submitted proposal
+
+**New here? Start with `docs/walkthrough/walkthrough.pdf` (slides) or `docs/walkthrough/WALKTHROUGH.md`.**
