@@ -36,7 +36,7 @@ Open OnDemand → Jupyter app → pick the `tdl` environment.
 |---|---|---|---|---|
 | Notebook 01 (data + baselines) | `day` or `devel` (CPU) | 0 | **16 GB** | 1–2 h |
 | Taiwan transformer | CPU is fine, or `gpu_devel` | 0–1 | 8 GB | 1 h |
-| Home Credit transformer, probes, SAE, steering | `gpu_devel` (≤ 6 h) or `gpu` (≤ 2 days) | 1 | 32 GB | 2–6 h |
+| Home Credit transformer, probes, SAE, steering | `education_gpu` (course account); see "Session settings that work" at the end | 1 | 64 GB total (8 cores × 8 GB) | 2–6 h |
 
 One small GPU is plenty; the models are tiny. Bigger GPUs (H100/H200) usually mean longer queue waits. To run a whole notebook as a batch job instead, see `scripts/run_notebook.sbatch`.
 
@@ -92,3 +92,18 @@ If the queue is short on time, the order of value is: step 4 and 5 with `ATTR = 
 To run a notebook without keeping a browser open: `sbatch scripts/run_notebook.sbatch notebooks/04_transformer_home_credit.ipynb` (edit the setting in the notebook first).
 
 When done, zip `results/` (it is small) and send it back; the checkpoints and tensors can stay on Bouchet.
+
+## Session settings that work (added Dec 16, after a kernel crash)
+The course account uses the **`education_gpu`** partition, not `gpu_devel`. In the Open OnDemand Jupyter form:
+
+| Field | Value | Why |
+|---|---|---|
+| Number of hours | 6 | the full notebook 04 run trains six models |
+| Number of cores | 8 | |
+| Memory per CPU core in GiB | 8 | **memory is per core**: total = cores × this = 64 GB. The form's default of 1 core × 4 GiB gives only 4 GB in total, and the kernel dies while loading Home Credit ("The kernel appears to have died") |
+| Partitions | `education_gpu` | |
+| Number of GPUs per node | 1 | |
+
+Notebook 04 prints the memory the session was given in its first code cell. After the Dec 16 fix it needs roughly 8 GB on the full data, so anything from 32 GB total is comfortable. A "kernel died" popup with no Python error almost always means the session ran out of memory.
+
+For batch jobs, `scripts/run_notebook.sbatch` now uses the same partition and 64 GB.

@@ -10,10 +10,10 @@
 # Partition/GPU names are from the YCRC Bouchet docs (Nov 2026). Course allocations may need an --account line.
 
 #SBATCH --job-name=tdl_nb
-#SBATCH --partition=gpu_devel
+#SBATCH --partition=education_gpu
 #SBATCH --gpus=1
-#SBATCH --cpus-per-task=4
-#SBATCH --mem=32G
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=64G
 #SBATCH --time=06:00:00
 #SBATCH --output=logs/%x_%j.out
 
