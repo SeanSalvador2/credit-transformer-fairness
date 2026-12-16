@@ -107,3 +107,25 @@ The course account uses the **`education_gpu`** partition, not `gpu_devel`. In t
 Notebook 04 prints the memory the session was given in its first code cell. After the Dec 16 fix it needs roughly 8 GB on the full data, so anything from 32 GB total is comfortable. A "kernel died" popup with no Python error almost always means the session ran out of memory.
 
 For batch jobs, `scripts/run_notebook.sbatch` now uses the same partition and 64 GB.
+
+## Run everything as one batch job (added Dec 16)
+No notebook editing and no open browser tab. From the project root:
+```bash
+git pull
+mkdir -p logs
+sbatch scripts/run_all.sbatch
+```
+It runs, in order: Home Credit payment-only (04, then 03/05/06 for gender and age), Home Credit rich inputs (same), Taiwan (03/05/06), then the report tables and figures. Steps whose outputs already exist are skipped, and a job that stops for any reason continues from the first unfinished step when you submit it again.
+
+| To do this | Run this |
+|---|---|
+| see progress, one line per step | `cat logs/progress.log` |
+| see if the job is still running | `squeue --me` |
+| see the full output or an error | `tail -n 50 logs/run_all_<jobid>.out` |
+| stop it | `scancel <jobid>` |
+| run only one part | `ONLY=hc_rich sbatch scripts/run_all.sbatch` (also `taiwan`, `03_hc_female`, ...) |
+| fast test of the whole chain on a sample | `QUICK=1 sbatch scripts/run_all.sbatch` (then delete `logs/done/` before the real run) |
+
+It is finished when `logs/progress.log` ends with `ALL DONE`. Every notebook with its outputs is saved in `notebooks/executed/` as `.ipynb` and `.html`.
+
+The job asks for 6 hours. If `sbatch` rejects that, check the partition's limit with `sinfo -p education_gpu -o "%l"` and pass a shorter one, for example `sbatch --time=04:00:00 scripts/run_all.sbatch`; resubmit when it runs out and it carries on. Do not run the same notebook in Jupyter while the job is on that step: both would write the same files.
