@@ -228,3 +228,27 @@ Source: `results/taiwan_sweep.csv` (21 variants, one seed each), `results/taiwan
 - The fields add 0.01 AUC and make the transformer beat the best November baseline (0.774).
 - Gender becomes slightly more readable (0.59), but again no more in the trained model than in its untrained copy. Age becomes much more readable (0.69), because marital status and credit limit track age.
 - Caveats: one seed per variant; the base row differs in the third decimal from notebook 02 because the sweep ran with a different number of CPU threads; the fields variants have no leak control or full audit yet.
+
+## 13. Which input fields make the rich model encode gender? (field ablation, Bouchet, Dec 16)
+
+The rich-input Home Credit model was retrained 7 times (seed 42), each time with one group of the 108 per-applicant input columns hidden (set to zero). "All fields" is the unchanged model from sections 5 to 11, and its row reproduces those numbers exactly. Probes are at the first layer (the best layer). Script: `scripts/rich_field_ablation.py`; figure: `results/figures/hc_rich_field_ablation.png`.
+
+| Variant | Columns hidden | Default AUC | Tree proxy, gender | Gender probe trained / untrained | EOG gender | EOG after LEACE | AUC after LEACE | Age probe trained / untrained | EOG age |
+|---|---|---|---|---|---|---|---|---|---|
+| all fields | 0 | 0.762 | 0.893 | 0.697 / 0.616 | 0.070 | 0.021 | 0.746 | 0.805 / 0.705 | 0.137 |
+| without job | 38 | 0.759 | 0.824 | 0.674 / 0.603 | 0.021 | 0.024 | 0.749 | 0.783 / 0.694 | 0.136 |
+| without family | 12 | 0.762 | 0.883 | 0.687 / 0.612 | 0.076 | 0.020 | 0.741 | 0.776 / 0.688 | 0.132 |
+| without money and car | 8 | 0.755 | 0.864 | 0.663 / 0.590 | 0.067 | 0.013 | 0.704 | 0.791 / 0.719 | 0.157 |
+| without outside credit scores | 5 | 0.727 | 0.884 | 0.676 / 0.621 | 0.038 | 0.007 | 0.713 | 0.773 / 0.710 | 0.101 |
+| without other credit | 24 | 0.757 | 0.888 | 0.720 / 0.637 | 0.047 | 0.019 | 0.741 | 0.817 / 0.720 | 0.147 |
+| without job, family, money and car | 58 | 0.754 | 0.719 | 0.605 / 0.563 | 0.023 | 0.031 | 0.711 | 0.749 / 0.681 | 0.135 |
+| only scores and other credit | 79 | 0.747 | 0.689 | 0.610 / 0.571 | 0.022 | 0.009 | 0.715 | 0.728 / 0.680 | 0.137 |
+
+How to read it:
+1. **The gender gap in decisions comes from the job fields.** Hiding occupation, employer type, income type and employment length drops the equalized-odds gap from 0.070 to 0.021 and costs only 0.003 AUC. That is the same gap LEACE reaches on the full model (0.021), at a fifth of the accuracy cost (0.003 vs 0.016). For comparison, the full model's gap across the three seeds is 0.055 to 0.070, so 0.021 is well outside seed noise, but this is still one seed.
+2. **The encoding is spread over many fields.** No single group removes it: the trained-minus-untrained probe gap stays between 0.06 and 0.08 whichever group is hidden (0.08 with all fields). Only hiding job, family and money together brings the tree proxy down to 0.72 and the probe to 0.605 vs 0.563.
+3. **So "encoded" and "causes a gap" come apart.** Without job fields the model still encodes gender above its floor (0.674 vs 0.603) but its decisions show a small gap. A probe result alone does not tell you whether there is a fairness problem.
+4. **After hiding the job fields, LEACE no longer helps** (0.021 to 0.024). This matches Taiwan and payment-only Home Credit: erasure helps only when there is a real gap to remove.
+5. **The outside credit scores are the main accuracy source** (AUC 0.762 to 0.727 without them) and carry part of the gap (0.038 without them).
+6. **Age is different.** No group of fields removes the age gap (0.10 to 0.16 in every variant), and age stays readable even from only the scores and other-credit fields (probe 0.728 vs 0.680). Age is tied to credit history itself.
+7. Caveats: one seed per variant; hiding is done by zeroing columns and retraining, so the model can partly compensate with correlated fields.

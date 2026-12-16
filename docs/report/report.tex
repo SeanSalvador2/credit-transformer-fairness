@@ -16,7 +16,7 @@
 \usepackage{enumitem}
 \setlist{nosep, leftmargin=*}
 
-% DRAFT STATUS (Dec 16): all three models (Taiwan, Home Credit payments, Home Credit rich) are filled in from the Bouchet run. Remaining red \todo items: related work, the field ablation subsection, feature count, AI-use statement.
+% DRAFT STATUS (Dec 16): all three models (Taiwan, Home Credit payments, Home Credit rich) are filled in from the Bouchet run. Remaining red \todo items: related work, proposal table/figure, AI-use statement.
 % Tables are generated from results/*.csv by scripts/make_report_assets.py. Never compiled yet: expect small LaTeX fixes.
 % The prose is a draft: rewrite it in your own words and make sure you can explain every number (course policy, L01 p9).
 \usepackage{adjustbox}
@@ -68,7 +68,7 @@ With payment history as the only input the answer is a well-controlled negative 
 \section{Data}
 We use the Taiwan credit-card default data \citep{yeh2009comparisons} (30{,}000 customers, six monthly records each; default rate 22.1\%, 60.4\% women) and Home Credit Default Risk \citep{homecredit2018} (291{,}639 applicants with payment history, up to 128 installment-payment records each; default rate 8.2\%, 66.2\% women). Women default less often than men in both: 20.8\% vs.\ 24.2\% in Taiwan and 7.1\% vs.\ 10.4\% in Home Credit. Gender and age are never model inputs; they serve as probe labels and to compute fairness metrics. Splits are 70/15/15, stratified on the label, and fixed across all experiments. \todo{Reuse Table 1 and Figure 1 (eda.png) from the proposal.}
 
-\paragraph{Two input sets on Home Credit.} The \emph{payment-only} model sees only the installment records. This is the clean test of whether gender can leak through repayment behavior alone. The \emph{rich-input} model also receives one extra token that summarizes the application form (income, loan size, employment length, family size, occupation, employer type, housing, three external credit scores) and the applicant's other credit (credit-bureau loans, credit-card months, earlier applications): \todo{84; confirm against the count notebook 04 prints} features in total. Gender and date of birth are excluded. Occupation, employer type and family status are kept, as in public Home Credit models, and are the obvious candidates for carrying gender.
+\paragraph{Two input sets on Home Credit.} The \emph{payment-only} model sees only the installment records. This is the clean test of whether gender can leak through repayment behavior alone. The \emph{rich-input} model also receives one extra token that summarizes the application form (income, loan size, employment length, family size, occupation, employer type, housing, three external credit scores) and the applicant's other credit (credit-bureau loans, credit-card months, earlier applications): 108 input columns in total (categorical fields are one-hot encoded). Gender and date of birth are excluded. Occupation, employer type and family status are kept, as in public Home Credit models, and are the obvious candidates for carrying gender.
 
 \paragraph{How much do the inputs give away?} Before training any transformer, a gradient-boosted tree guesses gender from the model inputs. From payment-history summaries it reaches AUC 0.583 (Taiwan) and 0.557 (Home Credit); for age $\geq 40$, 0.558 and 0.647. From the rich inputs the same tree reaches 0.893 for gender and 0.921 for age: occupation, employer type, income and family fields give most of it away. These numbers are the reference for how much a model \emph{could} encode.
 
@@ -231,7 +231,7 @@ The SAEs reconstruct the activations well (variance explained 0.995 to 0.998) bu
 \end{figure}
 The Taiwan model's gaps before any edit are not distinguishable from zero (Table~\ref{tab:audit}): the equalized-odds gap is 0.052 against 0.027 under shuffled group labels ($p = 0.11$). This agrees with \citet{hurlin2024fairness}, who find that few fairness tests reject on this data once gender is excluded. It also bounds what any mitigation can show. In Table~\ref{tab:tradeoff} and Figure~\ref{fig:tradeoff} every Taiwan method's equalized-odds interval overlaps every other's. What does separate the methods there is the statistical-parity gap, which LEACE and group cutoffs cut to under 0.005, and accuracy, where LEACE and the penalty cost about 0.01 AUC and group cutoffs cost nothing but need gender at decision time.
 
-Home Credit has ten times more test applicants, and its gaps are measurable. With payments only the gender gap is small but significant (0.027, $p = 0.04$) and no method moves it outside its interval. With rich inputs the gap is 0.070 [0.042, 0.104] for gender and 0.137 [0.106, 0.169] for age (both $p < 0.01$), and the methods separate (Figure~\ref{fig:tradeoffrich}). For gender, reweighting the training data is the best trade: gap 0.012 at a cost of 0.002 AUC. Group cutoffs reach 0.017 at no cost but use gender at decision time. LEACE (0.021) and conditional LEACE (0.011) reach similar gaps without retraining and without gender at decision time, but cost 0.016 to 0.017 AUC, about the same as the penalty with $\lambda = 1$ (gap 0.021, cost 0.012). For age the ranking changes: reweighting barely helps (0.137 $\to$ 0.100), and the low gaps come from group cutoffs (0.010), the penalty (0.004 at a cost of 0.030 AUC) and conditional LEACE (0.018 at a cost of 0.025). The penalty is not monotone in $\lambda$ for gender (gap 0.021, 0.053, 0.004 for $\lambda = 1, 5, 25$), which we read as single-run noise: this comparison uses one training seed per method, and only the LEACE rows are backed by three seeds.
+Home Credit has ten times more test applicants, and its gaps are measurable. With payments only the gender gap is small but significant (0.027, $p = 0.04$) and no method moves it outside its interval. With rich inputs the gap is 0.070 [0.042, 0.104] for gender and 0.137 [0.106, 0.169] for age (both $p < 0.01$), and the methods separate (Figure~\ref{fig:tradeoffrich}). For gender, reweighting the training data is the best trade: gap 0.012 at a cost of 0.002 AUC. (Section~\ref{sec:fields} shows that leaving out the job fields does about as well.) Group cutoffs reach 0.017 at no cost but use gender at decision time. LEACE (0.021) and conditional LEACE (0.011) reach similar gaps without retraining and without gender at decision time, but cost 0.016 to 0.017 AUC, about the same as the penalty with $\lambda = 1$ (gap 0.021, cost 0.012). For age the ranking changes: reweighting barely helps (0.137 $\to$ 0.100), and the low gaps come from group cutoffs (0.010), the penalty (0.004 at a cost of 0.030 AUC) and conditional LEACE (0.018 at a cost of 0.025). The penalty is not monotone in $\lambda$ for gender (gap 0.021, 0.053, 0.004 for $\lambda = 1, 5, 25$), which we read as single-run noise: this comparison uses one training seed per method, and only the LEACE rows are backed by three seeds.
 
 \begin{figure}[h]
 \centering
@@ -242,11 +242,46 @@ Home Credit has ten times more test applicants, and its gaps are measurable. Wit
 
 \subsection{Which inputs make the model encode gender?}
 \label{sec:fields}
-\todo{Fill in from results/hc\_rich\_field\_ablation.csv after scripts/run\_extras.sbatch: the rich-input model retrained with one group of fields hidden at a time (job, family, money and car, outside credit scores, other credit). For each: AUC, tree proxy, probe trained vs.\ untrained, gap before and after LEACE. Figure: hc\_rich\_field\_ablation.png. Delete this subsection if the run is not done in time, and delete the pointer to it at the end of the SAE subsection.}
+The rich-input model was retrained seven times, each time with one group of its 108 per-applicant input columns hidden (Table~\ref{tab:fields}; one seed per variant).
+
+\begin{table}[h]
+\caption{Field ablation on the rich-input Home Credit model. Probe: gender, first layer, trained / untrained. EOG: equalized-odds gap.}
+\label{tab:fields}
+\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lcccccccc}
+\toprule
+Variant & Columns hidden & AUC & Tree proxy (gender) & Probe (trained / untrained) & EOG gender & EOG after LEACE & AUC after LEACE & EOG age \\
+\midrule
+All fields & 0 & 0.762 & 0.893 & 0.697 / 0.616 & 0.070 & 0.021 & 0.746 & 0.137 \\
+Without job & 38 & 0.759 & 0.824 & 0.674 / 0.603 & 0.021 & 0.024 & 0.749 & 0.136 \\
+Without family & 12 & 0.762 & 0.883 & 0.687 / 0.612 & 0.076 & 0.020 & 0.741 & 0.132 \\
+Without money and car & 8 & 0.755 & 0.864 & 0.663 / 0.590 & 0.067 & 0.013 & 0.704 & 0.157 \\
+Without outside credit scores & 5 & 0.727 & 0.884 & 0.676 / 0.621 & 0.038 & 0.007 & 0.713 & 0.101 \\
+Without other credit & 24 & 0.757 & 0.888 & 0.720 / 0.637 & 0.047 & 0.019 & 0.741 & 0.147 \\
+Without job, family, money and car & 58 & 0.754 & 0.719 & 0.605 / 0.563 & 0.023 & 0.031 & 0.711 & 0.135 \\
+Only scores and other credit & 79 & 0.747 & 0.689 & 0.610 / 0.571 & 0.022 & 0.009 & 0.715 & 0.137 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\emph{The gender gap in decisions comes mostly from the job fields.} Hiding occupation, employer type, income type and employment length lowers the equalized-odds gap from 0.070 to 0.021 at a cost of 0.003 AUC. LEACE reaches the same gap on the full model at a cost of 0.016. The full model's gap is 0.055 to 0.070 across seeds, so the drop is well outside seed noise.
+
+\emph{The encoding is spread out.} Whichever single group is hidden, the trained model still reads 0.06 to 0.08 above its untrained copy. Only hiding the job, family and money fields together brings the tree proxy down to 0.72 and the probe to 0.605 against 0.563. So the two questions come apart: without job fields the model still encodes gender above its floor (0.674 against 0.603), but its decisions show a small gap. A probe result alone does not say whether there is a fairness problem. Once the job fields are hidden, LEACE no longer helps (0.021 $\to$ 0.024), as on the payment-only models.
+
+\emph{Age is not tied to one group.} The age gap stays between 0.10 and 0.16 in every variant, and age remains readable from the external scores and other-credit fields alone (probe 0.728 against 0.680 untrained).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{hc_rich_field_ablation.png}
+\caption{Field ablation: default AUC, how readable gender is, and the equalized-odds gap before and after LEACE.}
+\label{fig:fields}
+\end{figure}
 
 \section{Discussion and limitations}
 % DRAFT: this is the section the graders most want in your own voice.
-\textbf{What we can say.} With payment history as the only input, on two datasets, the transformer does not encode gender beyond what an untrained network already exposes from the inputs. The controls are what make this negative result worth reporting: the same tools find gender easily in a model that has it. With realistic application inputs the model does encode gender and age beyond that floor, and its decisions show significant gaps. In all three models, what a linear tool calls the gender direction is close to the risk direction. This explains both outcomes of erasure. Where the group gap inside the model is small (payment-only models), erasing it throws away risk information and does not help equalized odds. Where the gap is large (rich inputs), erasing it does reduce the fairness gaps, in every seed, but the accuracy cost is the price of the alignment. Erasure is therefore not a free fix. On our data it is matched or beaten by reweighting for gender; its practical advantage is that it needs no retraining and no protected attribute at decision time, only labels to fit the edit.
+\textbf{What we can say.} With payment history as the only input, on two datasets, the transformer does not encode gender beyond what an untrained network already exposes from the inputs. The controls are what make this negative result worth reporting: the same tools find gender easily in a model that has it. With realistic application inputs the model does encode gender and age beyond that floor, and its decisions show significant gaps. In all three models, what a linear tool calls the gender direction is close to the risk direction. This explains both outcomes of erasure. Where the group gap inside the model is small (payment-only models), erasing it throws away risk information and does not help equalized odds. Where the gap is large (rich inputs), erasing it does reduce the fairness gaps, in every seed, but the accuracy cost is the price of the alignment. Erasure is therefore not a free fix. On our data it is matched or beaten for gender by reweighting, and by simply leaving out the job fields (gap 0.021 at a cost of 0.003 AUC); its practical advantage is that it needs no retraining and no protected attribute at decision time, only labels to fit the edit.
 
 \textbf{What we cannot say.}
 \begin{itemize}
@@ -259,7 +294,7 @@ Home Credit has ten times more test applicants, and its gaps are measurable. Wit
   \item \emph{One decision rule,} one binary gender variable, and no intersection of gender and age.
   \item \emph{TCAV} changed sign across seeds on every model and is not evidence either way.
 \end{itemize}
-\textbf{Next steps.} Which input fields drive the encoding (Section~\ref{sec:fields}); where along the payment history any signal sits; how few gender labels are enough to fit the edit; three or more seeds for every mitigation; and a model on raw transactions.
+\textbf{Next steps.} More seeds for the field ablation and for every mitigation; where along the payment history any signal sits; how few gender labels are enough to fit the edit; and a model on raw transactions.
 
 \section{Conclusion}
 A credit-history transformer that never sees gender does not rebuild it from payment histories alone, on either dataset. Given realistic application inputs it does, and its decisions then show significant gender and age gaps. In every model the attribute direction is close to the default-risk direction, so linear erasure trades accuracy for fairness: it made things worse where there was little to erase and cut the equalized-odds gap by about 70\% where there was something to erase, at a cost of 0.016 AUC. Standard reweighting did as well for gender at a lower cost. The controls (untrained floor, known-answer twin, random directions, the alignment cosine, and repeated seeds) are what make each of these statements readable, and they are the part of the audit we would carry over to a production model.
