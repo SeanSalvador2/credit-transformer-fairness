@@ -49,7 +49,7 @@ Next summer I will be interning on Capital One's AI Foundations team, which work
 The project sits on two axes of trustworthy deep learning, \textbf{explainability} and \textbf{fairness}: I have to be able to explain the model's behavior before I can say whether it is fair. I ask three questions of a transformer that never sees gender (primary) or age (secondary):
 \begin{itemize}
   \item \textbf{Q1, encoded:} can the attribute be read from the model's internal summary of an applicant?
-  \item \textbf{Q2, used:} if I remove it from that summary, do decisions and fairness gaps change?
+  \item \textbf{Q2, used:} if I remove it from that summary, do decisions and fairness gaps change? This is the \emph{necessity} test from class: a feature is necessary if the model's prediction changes when it is removed (L06 p10; it is what the fidelity$+$ metric measures, L06 p8), carried out here inside the model as a causal intervention (L07 p28).
   \item \textbf{Q3, cost:} how does removing it compare with the standard fairness fixes from Lecture 14?
 \end{itemize}
 Every tool gives some number on any model, so each result is read against controls: an untrained copy of the model, a twin model that is given gender, random directions, and three training seeds.
