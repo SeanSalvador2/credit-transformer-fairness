@@ -65,9 +65,16 @@ Next summer I will be interning on Capital One's AI Foundations team, which work
 \paragraph{Fairness in credit.} \citet{hardt2016equality} define equalized odds, which asks that error rates be equal across groups, and show how to reach it with group-specific thresholds. \citet{kamiran2012data} reweight training examples so that group and label become independent before training. On the Taiwan data, \citet{hurlin2024fairness} find that few fairness tests reject once gender is excluded from the inputs, which matches my Taiwan audit, and \citet{kumar2022equalizing} note that equalizing error rates with group thresholds requires using sex at decision time, which lenders may not do.
 
 \section{Proposed approach}
-\paragraph{What is new.} The interpretability tools (probes, LEACE) and the fairness fixes (reweighting, a penalty, group cutoffs) are existing methods. What is new is the setting and the comparison: I apply an inside-the-model audit to credit-history transformers, read every result against built-in controls, and compare a payment-only model with a model given realistic application inputs on the same applicants. This is not a reproduction of a single paper.
+\paragraph{What is new.} The interpretability tools (probes, LEACE) and the fairness fixes (reweighting, a penalty, group cutoffs) are existing methods. What is new is the setting and the comparison: I apply an inside-the-model audit to credit-history transformers, read every result against built-in controls, and compare a payment-only model with a model given realistic application inputs on the same applicants. This is not a reproduction of a single paper. Appendix~\ref{app:process} shows the order in which the work was done.
 
-\paragraph{Model.} Each payment record is one token: its categorical fields are embedded, its numeric fields pass through a linear map, and a learned position embedding is added. A learned \texttt{[CLS]} token is placed in front, and after $L$ pre-norm transformer layers (width 64, 4 attention heads; $L=2$ for Taiwan, $L=3$ for Home Credit) the \texttt{[CLS]} vector is the model's summary of the applicant. A two-layer MLP turns this summary into a default probability. For the rich-input model, the 108 per-applicant columns pass through a small MLP and enter as one extra token. The model is deliberately small so that it can be inspected.
+\paragraph{Model.} Each payment record is one token: its categorical fields are embedded, its numeric fields pass through a linear map, and a learned position embedding is added. A learned \texttt{[CLS]} token is placed in front, and after $L$ pre-norm transformer layers (width 64, 4 attention heads; $L=2$ for Taiwan, $L=3$ for Home Credit) the \texttt{[CLS]} vector is the model's summary of the applicant. A two-layer MLP turns this summary into a default probability. For the rich-input model, the 108 per-applicant columns pass through a small MLP and enter as one extra token. The model is deliberately small so that it can be inspected. Figure~\ref{fig:arch} shows the model and where each audit tool acts.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{diagram_architecture.pdf}
+\caption{The credit-history transformer and the audit. Each payment record is one token; the \texttt{[CLS]} output $h$ summarizes the applicant. A probe reads gender from $h$ (Q1); LEACE edits $h$ and the rest of the model runs on the edited vector (Q2); decisions are scored with fairness metrics and compared with the Lecture 14 fixes (Q3).}
+\label{fig:arch}
+\end{figure}
 
 \paragraph{Training pipeline.} The data is split 70/15/15 once, stratified on the default label, and the split is fixed for every experiment. Models are trained with binary cross-entropy and AdamW (weight decay 0.01; learning rate $10^{-3}$ for Taiwan and $5 \times 10^{-4}$ for Home Credit), with early stopping on validation AUC. Each model is trained with three seeds. Alongside each model I train three reference models with the same architecture: an \emph{untrained copy} (weights saved before the first step), a \emph{ceiling} model trained to predict gender itself, and a \emph{leak control} given gender as an extra input. Home Credit runs on one GPU on Yale's Bouchet cluster; the full pipeline takes about three hours.
 
@@ -200,6 +207,15 @@ Let $h$ be the \texttt{[CLS]} vector at the edited layer, $\mu_1, \mu_0$ its gro
   h' = h - \big(u^\top (h - \bar h)\big)\Delta, \qquad u = \Sigma^{-1}\Delta / (\Delta^\top \Sigma^{-1} \Delta).
 \end{equation}
 The label-conditional variant applies the same construction to the two within-label mean differences. With $\hat Y{=}1$ denoting denial and $G$ the group, the equalized-odds gap is $\max_{y \in \{0,1\}} |P(\hat Y{=}1 \mid Y{=}y, G{=}0) - P(\hat Y{=}1 \mid Y{=}y, G{=}1)|$. The TCAV score is the share of test customers with $\nabla_h f(h) \cdot v > 0$, where $v$ is the unit probe direction. The longer draft (\texttt{report\_long.tex}) describes projection, repeated removal, steering by $\alpha$ standard deviations, and the sparse autoencoder.
+
+\section{Project process}
+\label{app:process}
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{diagram_process.pdf}
+\caption{The order in which the project was carried out, what each stage found, and the tools that did not help.}
+\label{fig:process}
+\end{figure}
 
 \section{Full tables}
 \label{app:tables}
