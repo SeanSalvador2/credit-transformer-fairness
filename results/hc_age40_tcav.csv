@@ -1,0 +1,7 @@
+model,layer,tcav,gender_cavs_mean,gender_cavs_std,random_cavs_mean,random_cavs_std,p_value,mean_sensitivity,gradient_cosine
+trained,1,0.343,0.387,0.114,0.488,0.274,0.076,-0.0013,-0.015
+trained,2,0.06,0.248,0.245,0.491,0.331,0.0025,-0.0023,-0.027
+trained,3,0.009,0.023,0.054,0.445,0.43,1.2e-05,-0.0055,-0.067
+leak control,1,0.472,0.467,0.107,0.447,0.218,0.66,-0.0007,-0.005
+leak control,2,0.207,0.232,0.116,0.39,0.252,0.0038,-0.0035,-0.033
+leak control,3,0.541,0.522,0.222,0.556,0.359,0.67,0.0003,0.004

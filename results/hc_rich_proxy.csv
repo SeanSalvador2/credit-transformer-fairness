@@ -1,0 +1,3 @@
+dataset,attribute,proxy_auc
+home_credit_rich,female,0.8927
+home_credit_rich,age40,0.9214

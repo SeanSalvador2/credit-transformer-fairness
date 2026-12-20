@@ -1,0 +1,5 @@
+model,edited_layer,test_auc,DPD,EOG,reprobe_linear_last,reprobe_mlp_last,unedited_probe_last
+trained,1,0.6422,0.0075,0.0346,0.5286,0.5233,0.5272
+trained,2,0.6378,0.0053,0.0379,0.5265,0.52,0.5272
+leak control,1,0.6544,0.0709,0.071,0.9985,0.9996,0.998
+leak control,2,0.6505,0.0642,0.0654,0.987,0.998,0.998

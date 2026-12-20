@@ -1,0 +1,3 @@
+dataset,attribute,ceiling_auc
+home_credit,female,0.5635
+home_credit,age40,0.6556

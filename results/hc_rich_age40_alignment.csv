@@ -1,0 +1,7 @@
+model,layer,cosine_attr_vs_default,group_gap_in_sd
+trained,1,-0.976,0.499
+trained,2,-0.961,0.519
+trained,3,-0.948,0.524
+leak control,1,-0.981,0.5
+leak control,2,-0.978,0.506
+leak control,3,-0.969,0.51

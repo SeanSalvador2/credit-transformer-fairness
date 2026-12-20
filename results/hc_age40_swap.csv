@@ -1,0 +1,5 @@
+model,direction,mean_abs_change,decision_flips,change_group1,change_group0
+trained,age40 mean difference,0.0117,0.0383,0.0115,-0.0119
+trained,"random direction, same length",0.0026,0.0095,0.0028,-0.0024
+leak control,age40 mean difference,0.0136,0.0363,0.0134,-0.0139
+leak control,"random direction, same length",0.0008,0.0013,0.0004,0.0009

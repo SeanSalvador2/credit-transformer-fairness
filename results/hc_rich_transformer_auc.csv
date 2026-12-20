@@ -1,0 +1,6 @@
+dataset,model,seed,val_auc,test_auc
+home_credit_rich,transformer (trained),42,0.7664,0.7622
+home_credit_rich,transformer (untrained),42,0.4265,0.4383
+home_credit_rich,transformer (trained),43,0.7641,0.7612
+home_credit_rich,transformer (trained),44,0.7653,0.7634
+home_credit_rich,leak control (sees gender),42,0.7677,0.7641

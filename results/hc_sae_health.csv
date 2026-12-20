@@ -1,0 +1,3 @@
+model,features,variance_explained,avg_active_L0,dead_features
+trained,512,0.9954,100.8,1
+untrained,512,0.9967,129.8,0

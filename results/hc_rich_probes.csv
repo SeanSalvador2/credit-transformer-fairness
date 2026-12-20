@@ -1,0 +1,55 @@
+model,layer,attribute,probe,test_auc
+trained,1,female,linear,0.6973
+trained,1,female,mlp,0.6823
+trained,1,age40,linear,0.8053
+trained,1,age40,mlp,0.8122
+trained,1,default,linear,0.7534
+trained,1,default,mlp,0.7491
+trained,2,female,linear,0.6723
+trained,2,female,mlp,0.682
+trained,2,age40,linear,0.7791
+trained,2,age40,mlp,0.8007
+trained,2,default,linear,0.7568
+trained,2,default,mlp,0.7529
+trained,3,female,linear,0.6586
+trained,3,female,mlp,0.6622
+trained,3,age40,linear,0.7647
+trained,3,age40,mlp,0.7801
+trained,3,default,linear,0.7592
+trained,3,default,mlp,0.749
+untrained,1,female,linear,0.6158
+untrained,1,female,mlp,0.6239
+untrained,1,age40,linear,0.7049
+untrained,1,age40,mlp,0.7323
+untrained,1,default,linear,0.6391
+untrained,1,default,mlp,0.5947
+untrained,2,female,linear,0.6058
+untrained,2,female,mlp,0.6057
+untrained,2,age40,linear,0.6956
+untrained,2,age40,mlp,0.7334
+untrained,2,default,linear,0.6323
+untrained,2,default,mlp,0.5982
+untrained,3,female,linear,0.5996
+untrained,3,female,mlp,0.6207
+untrained,3,age40,linear,0.6964
+untrained,3,age40,mlp,0.7351
+untrained,3,default,linear,0.6274
+untrained,3,default,mlp,0.593
+leak control,1,female,linear,0.8364
+leak control,1,female,mlp,0.8527
+leak control,1,age40,linear,0.8119
+leak control,1,age40,mlp,0.8306
+leak control,1,default,linear,0.7518
+leak control,1,default,mlp,0.7449
+leak control,2,female,linear,0.7866
+leak control,2,female,mlp,0.8082
+leak control,2,age40,linear,0.7883
+leak control,2,age40,mlp,0.8089
+leak control,2,default,linear,0.7617
+leak control,2,default,mlp,0.7553
+leak control,3,female,linear,0.7617
+leak control,3,female,mlp,0.7795
+leak control,3,age40,linear,0.7753
+leak control,3,age40,mlp,0.794
+leak control,3,default,linear,0.7622
+leak control,3,default,mlp,0.758

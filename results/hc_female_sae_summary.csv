@@ -1,0 +1,4 @@
+what,auc
+linear probe on full [CLS] (trained),0.5333
+best single SAE feature (trained),0.5183
+best single SAE feature (untrained),0.5194

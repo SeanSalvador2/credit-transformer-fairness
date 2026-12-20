@@ -1,0 +1,5 @@
+model,attribute,layer,probe_auc,lo,hi,proxy_check,ceiling
+trained,female,2,0.5325,0.5272,0.5384,0.5569,0.5635
+trained,age40,1,0.6216,0.6165,0.6267,0.6469,0.6556
+untrained,female,1,0.5375,0.5317,0.5432,0.5569,0.5635
+untrained,age40,3,0.6221,0.6168,0.6271,0.6469,0.6556
