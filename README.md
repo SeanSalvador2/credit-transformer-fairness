@@ -61,6 +61,7 @@ To run a single notebook by hand, open it in Jupyter and set the variables in it
 | `notebooks/06_fairness_audit_baselines.ipynb` | fairness gaps with intervals; reweighting, penalty and group cutoffs compared with erasure |
 | `scripts/rich_field_ablation.py` | retrains the rich model with one group of input fields hidden at a time |
 | `scripts/sweep_taiwan.py` | 21 architecture variants on Taiwan |
+| `scripts/tcav_extended.py`, `scripts/run_tcav.sbatch` | TCAV with three kinds of concept vector, per-class scores and a finite-step check, on every seed and the leak control |
 | `scripts/make_report_assets.py` | report tables and comparison figures |
 | `scripts/diagrams/architecture.py`, `scripts/diagrams/process.py` | the model diagram and the project-process diagram in the report |
 | `scripts/run_all.sbatch`, `scripts/run_extras.sbatch` | Slurm jobs that run everything above unattended (see `SETUP.md`) |
