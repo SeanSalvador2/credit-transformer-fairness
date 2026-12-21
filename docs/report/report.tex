@@ -53,7 +53,7 @@ Next summer I will be interning on Capital One's AI Foundations team, which work
   \item \textbf{Q3, cost:} how does removing it compare with the standard fairness fixes from Lecture 14?
 \end{itemize}
 
-\paragraph{Trustworthy aspects.} The project sits on two axes from this course, \textbf{explainability} and \textbf{fairness}. The goal is a fairness finding, but I have to be able to explain the model's behavior before I can say whether it is fair: output-only fairness audits (L14) say whether decisions differ between groups, while interpretability tools (L06, L07) say whether the model represents the group at all and whether removing that representation changes its decisions.
+\paragraph{Trustworthy aspects.} The project sits on two axes from this course, \textbf{explainability} and \textbf{fairness}. I have to be able to explain the model's behavior before I can say whether it is fair: fairness audits (L14) say whether decisions differ between groups, and interpretability tools (L06, L07) say whether the model represents the group and whether removing it changes its decisions.
 
 \section{Related work}
 \paragraph{Credit-history transformers.} TabFormer \citep{padhi2021tabular} models a customer's transaction history by turning each transaction into a token and training a transformer on the sequence, the same way a language model reads a sentence word by word. My model follows this record-as-token design at a much smaller scale, with one token per monthly bill or installment payment. CoLES \citep{babaev2022coles} learns a summary vector for each customer from their sequence of bank transactions, by training the model to recognize that two pieces of the same customer's history belong together. Among its test tasks is predicting a customer's gender from transactions alone, which shows that such models can pick up gender without being given it; that is the risk this project audits.
@@ -77,6 +77,10 @@ Next summer I will be interning on Capital One's AI Foundations team, which work
 \paragraph{Training pipeline.} The data is split 70/15/15 once, stratified on the default label, and the split is fixed for every experiment. Models are trained with binary cross-entropy and AdamW (weight decay 0.01; learning rate $10^{-3}$ for Taiwan and $5 \times 10^{-4}$ for Home Credit), with early stopping on validation AUC. Each model is trained with three seeds. Alongside each model I train three reference models with the same architecture: an \emph{untrained copy} (weights saved before the first step), a \emph{ceiling} model trained to predict gender itself, and a \emph{leak control} given gender as an extra input. Home Credit runs on one GPU on Yale's Bouchet cluster; the full pipeline takes about three hours.
 
 \paragraph{Probes (Q1).} A probe is a logistic regression that tries to guess gender from the \texttt{[CLS]} vector alone (L07 p7). It is fit on training applicants and scored by test AUC at every layer. A score is read against the untrained copy, since a probe can beat chance even on random weights, and against a gradient-boosted tree that guesses gender straight from the raw inputs, which shows how much the inputs give away.
+
+\paragraph{TCAV (Q2, sensitivity).} Following L06 p21--24, the concept activation vector (CAV) is the unit vector at right angles to the probe's boundary between women and men. The sensitivity of one applicant is the change in the default score for a tiny step along the CAV, which equals the gradient of the score times the CAV, and the TCAV score is the share of test applicants whose sensitivity is positive. As in the original paper, I compare 30 gender CAVs with 30 CAVs fit on random labels.
+
+\paragraph{Steering (Q2, intervention).} Steering changes the summary vector in the middle of the model and lets the rest of the model run on the changed vector (L07 p28--30). I use the three kinds of intervention from the lecture: \emph{amplifying} the gender direction, by pushing every applicant along it by $\alpha$ standard deviations ($\alpha$ from $-4$ to $4$; $\alpha = 0$ is the original model); \emph{blocking}, by switching off the sparse-autoencoder features most related to gender; and \emph{removing}, with LEACE below. The sparse autoencoder (L07 p16--27) is trained on the summary vectors with an $L_1$ penalty so that each vector is described by a few active features, which I then rank by how well they separate the groups.
 
 \paragraph{Erasure (Q2).} LEACE edits the \texttt{[CLS]} vector so that the average vector is the same for men and women, which is exactly the condition under which no linear probe can beat chance, with the smallest possible change. The rest of the model then runs on the edited vector. If decisions change, the model was using that information. I also use a \emph{label-conditional} variant that equalizes the averages separately among repayers and among defaulters, so that it keeps the part of the group difference explained by default. As controls, I remove random directions and run the same edit on the leak control, where the answer is known. Formulas are in Appendix~\ref{app:method}.
 
@@ -131,7 +135,7 @@ Home Credit, rich inputs & 0.762 (0.754) & 0.697 & 0.616 & 0.070 ($<0.01$) & 0.0
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.75\linewidth]{compare_gender_probe.png}
+\includegraphics[width=0.62\linewidth]{compare_gender_probe.png}
 \caption{Gender probe AUC: trained model, untrained copy, a tree on the raw inputs, and the leak control.}
 \label{fig:compare}
 \end{figure}
@@ -142,12 +146,12 @@ Home Credit, rich inputs & 0.762 (0.754) & 0.697 & 0.616 & 0.070 ($<0.01$) & 0.0
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.85\linewidth]{compare_leace_cost.png}
+\includegraphics[width=0.75\linewidth]{compare_leace_cost.png}
 \caption{Effect of erasure on accuracy, the denial-rate gap and the equalized-odds gap for each model (gray: original, red: after erasure).}
 \label{fig:leace}
 \end{figure}
 
-\paragraph{Q3: simpler fixes do as well.} Table~\ref{tab:mitig} compares erasure with the standard fixes on the rich model. Reweighting the training data reaches a gap of 0.012 at a cost of only 0.002 AUC, and group cutoffs reach 0.017 at no cost but need gender at decision time. Erasure reaches similar gaps at a higher accuracy cost; its advantage is practical, since it needs no retraining and no gender at decision time. This comparison uses one seed per method.
+\paragraph{Q3: simpler fixes do as well.} Table~\ref{tab:mitig} compares erasure with the standard fixes on the rich model. Reweighting the training data reaches a gap of 0.012 at a cost of only 0.002 AUC, and group cutoffs reach 0.017 at no cost but need gender at decision time. Erasure reaches similar gaps at a higher accuracy cost, and the label-conditional variant does better than plain erasure (0.011 vs.\ 0.021) because it keeps the part of the group difference that comes from different default rates; its advantage is practical, since it needs no retraining and no gender at decision time. This comparison uses one seed per method.
 
 \begin{table}[h]
 \caption{Fairness fixes on the rich-input Home Credit model (gender, one seed). $^\dagger$ uses gender at decision time.}
@@ -179,20 +183,16 @@ Label-conditional LEACE & 0.745 & 0.011 [0.008, 0.039] & beyond lectures \\
 
 \paragraph{Architecture.} On Taiwan I trained 21 variants (width 32 to 256, depth 1 to 6, 1 to 8 heads, three dropout rates, three learning rates; Appendix~\ref{app:sweep}). Test AUC stays between 0.760 and 0.769, and every finding above holds for every variant.
 
-\paragraph{Plain versus label-conditional erasure.} On the rich model, the label-conditional variant lowers the gap further (0.011 vs.\ 0.021) at the same accuracy cost, because it keeps the part of the group difference that comes from different default rates.
-
 \paragraph{What did not work.} TCAV (L06 p20--26) gave scores that flipped across seeds (0.78, 0.04, 0.09 on the rich model), so I draw no conclusions from it. A sparse autoencoder (L07 p15--32) found no single gender feature (best feature 0.572 vs.\ 0.659 for the probe). A nonlinear probe still reads gender after erasure (0.634), so the attribute is hidden from linear readers only.
 
 \section{Conclusion}
 A credit-history transformer that never sees gender does not rebuild it from payment histories alone. Given realistic application inputs it does, and its decisions then show significant gender and age gaps. Linear erasure reduces those gaps in every seed but is not free, because the attribute direction is close to the risk direction, and on this data simpler fixes such as reweighting, or leaving out the job fields, do as well. The implication for a lender's audit is that a probe finding gender is not enough to show unfairness, and an output gap is not enough to show where it comes from; the two need to be read together, against controls such as an untrained copy and a model that is given the attribute.
 
-\paragraph{Limitations.} The field ablation and the mitigation comparison use one seed. Erasure is linear and edits one location, and a nonlinear probe can still read gender afterwards. The Taiwan gaps are within noise. The data is public, uses one binary gender variable, and summarizes the application fields into one token, while a production model would read raw transactions. Next steps are more seeds, a model on raw transactions, and testing how few gender labels the audit needs.
+\paragraph{Limitations.} The field ablation and the mitigation comparison use one seed; erasure is linear, so a nonlinear probe can still read gender; the Taiwan gaps are within noise; and the data is public with one binary gender variable. Next steps are more seeds and a model on raw transactions.
 
-\paragraph{Reproducibility.} All code is at \url{https://github.com/SeanSalvador2/credit-transformer-fairness}. The README lists the run order; \texttt{scripts/run\_all.sbatch} runs every notebook end to end on one GPU and saves executed copies, \texttt{scripts/run\_extras.sbatch} runs the field ablation, and \texttt{scripts/make\_report\_assets.py} rebuilds every table and figure in this report from the saved results.
+\paragraph{Reproducibility.} Code, results and a README with the run order: \url{https://github.com/SeanSalvador2/credit-transformer-fairness}. One batch script reruns every experiment on one GPU, and one script rebuilds every table and figure here.
 
-\paragraph{Contribution.} This is an individual project; all of the work is my own, with AI assistance as described below.
-
-\paragraph{Use of AI tools.} I used Claude (Anthropic) as a coding and writing assistant: to help write and debug the notebooks and scripts, to run the Taiwan experiments and the architecture sweep in a cloud workspace, to search the literature, and to draft and edit sections of this report from my proposal and my results. I ran the Home Credit experiments on Bouchet myself, checked the results, and reviewed and edited all of the text.
+\paragraph{Contribution and use of AI tools.} This is an individual project. I used Claude (Anthropic) to help write and debug code, run the Taiwan experiments in a cloud workspace, search the literature and draft text; I ran the Home Credit experiments, checked the results and edited all of the text.
 
 \bibliographystyle{plainnat}
 \bibliography{references}
