@@ -177,23 +177,33 @@ if done:
     print("wrote compare_gender_probe.png")
 
 # ---------- Figure: what LEACE changes, per dataset (AUC, statistical parity gap, equalized-odds gap)
+# drawn at the size it is printed (full text width), so the labels stay readable in the report
 have = [d for d in done if read(f"{d}_female_removal.csv") is not None]
 if have:
-    fig, ax = plt.subplots(1, 3, figsize=(11, 3.4))
-    for k, (col, title) in enumerate([("test_auc", "test AUC"), ("DPD", "statistical parity gap"), ("EOG", "equalized-odds gap")]):
+    short = {"taiwan": "Taiwan", "hc": "HC\npayments", "hc_rich": "HC\nrich inputs"}
+    fig, ax = plt.subplots(1, 3, figsize=(7.2, 2.7))
+    for k, (col, title) in enumerate([("test_auc", "Default AUC"), ("DPD", "Denial-rate gap (DPD)"), ("EOG", "Equalized-odds gap (EOG)")]):
         for i, d in enumerate(have):
             r = read(f"{d}_female_removal.csv")
             r = r[(r["layer"] == r["layer"].max()) & (r["model"] == "trained")].set_index("removed")
-            ax[k].bar(i - 0.2, r.loc["nothing", col], 0.4, color="gray", label="original" if i == 0 else None)
-            ax[k].bar(i + 0.2, r.loc["LEACE", col], 0.4, color="C3", label="after LEACE" if i == 0 else None)
+            for off, key, color, label in [(-0.21, "nothing", "gray", "original"), (0.21, "LEACE", "C3", "after LEACE")]:
+                v = r.loc[key, col]
+                ax[k].bar(i + off, v, 0.4, color=color, label=label if i == 0 else None)
+                # value on top of each bar
+                ax[k].text(i + off, v, f"{v:.3f}", ha="center", va="bottom", fontsize=5.8)
         ax[k].set_xticks(range(len(have)))
-        ax[k].set_xticklabels([NAMES[d].replace(" (", "\n(") for d in have], fontsize=8)
-        ax[k].set_title(title)
+        ax[k].set_xticklabels([short.get(d, d) for d in have], fontsize=8)
+        ax[k].set_title(title, fontsize=9)
+        ax[k].tick_params(axis="y", labelsize=7.5)
+        ax[k].spines[["top", "right"]].set_visible(False)
         if col == "test_auc":
-            ax[k].set_ylim(0.5, None)
-    ax[0].legend(fontsize=7, loc="lower left")
-    plt.tight_layout()
-    plt.savefig(os.path.join(FIG, "compare_leace_cost.png"), dpi=150)
+            ax[k].set_ylim(0.6, 0.8)
+        else:
+            ax[k].set_ylim(0, ax[k].get_ylim()[1] * 1.12)
+    # one legend above the three panels, so it never covers a bar
+    fig.legend(*ax[0].get_legend_handles_labels(), loc="upper center", ncol=2, fontsize=8, frameon=False)
+    plt.tight_layout(rect=(0, 0, 1, 0.9))
+    plt.savefig(os.path.join(FIG, "compare_leace_cost.png"), dpi=200)
     plt.close()
     print("wrote compare_leace_cost.png")
 
