@@ -138,7 +138,7 @@ Home Credit, rich inputs & 0.762 (0.754) & 0.697 & 0.616 & 0.070 ($<0.01$) & 0.0
 
 \paragraph{Q2: erasure helps only where there is a real gap.} On the payment-only models the fairness gap is small, and erasing gender does not reduce it; on Taiwan the gap got larger in all three seeds. On the rich-input model the gap is significant, and erasure cuts it from 0.070 to 0.021 (0.055 to 0.014 and 0.013 in the other seeds), while removing a random direction changes nothing (Figure~\ref{fig:leace}). For age the gap falls from 0.137 to 0.049.
 
-\paragraph{Why erasure costs accuracy.} In every model the gender direction nearly coincides with the default-risk direction (cosine $-0.72$ to $-0.92$). Women default less, so they sit lower on the model's risk axis, and removing that difference removes part of the risk score: 0.016 AUC on the rich model. I expected rich inputs to give gender a direction of its own that could be removed cheaply. That prediction was wrong.
+\paragraph{Why erasure costs accuracy.} In every model the gender direction nearly coincides with the default-risk direction (cosine $-0.72$ to $-0.92$). Women default less, so they sit lower on the model's risk axis, and removing that difference removes part of the risk score: 0.016 AUC on the rich model. Steering confirms this (L07 p28--30): amplifying the gender direction, by pushing every applicant along it by $\alpha$ standard deviations, moves predicted default for men and women alike (on Taiwan from 0.68 at $\alpha=-4$ to 0.07 at $\alpha=4$), which is how a risk direction behaves. I expected rich inputs to give gender a direction of its own that could be removed cheaply. That prediction was wrong.
 
 \begin{figure}[h]
 \centering
