@@ -79,3 +79,6 @@ Each notebook explains what a step does and how to read its output before the co
 - `docs/literature/`: literature review
 - `docs/proposal/`: the original proposal
 - `docs/archive/`: older planning files, kept for the record
+
+## Use of AI tools
+Claude (Anthropic) helped me execute, write and debug the code and formalize the report from my own drafts, plots and analysis.

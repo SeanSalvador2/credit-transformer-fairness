@@ -318,7 +318,7 @@ Only scores and other credit & 79 & 0.747 & 0.689 & 0.610 / 0.571 & 0.022 & 0.00
 \section{Conclusion}
 A credit-history transformer that never sees gender does not rebuild it from payment histories alone, on either dataset. Given realistic application inputs it does, and its decisions then show significant gender and age gaps. In every model the attribute direction is close to the default-risk direction, so linear erasure trades accuracy for fairness: it made things worse where there was little to erase and cut the equalized-odds gap by about 70\% where there was something to erase, at a cost of 0.016 AUC. Standard reweighting did as well for gender at a lower cost. The controls (untrained floor, known-answer twin, random directions, the alignment cosine, and repeated seeds) are what make each of these statements readable, and they are the part of the audit I would carry over to a production model.
 
-\paragraph{Use of AI tools.} \todo{State how you used LLM assistance, per the course policy (L01 p9).}
+\paragraph{Use of AI tools.} Claude (Anthropic) helped me execute, write and debug code and formalize this report from my own drafts, plots and analysis.
 
 \bibliographystyle{plainnat}
 \bibliography{references}
