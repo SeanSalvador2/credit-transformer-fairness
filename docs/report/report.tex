@@ -15,6 +15,7 @@
 \usepackage{enumitem}
 \usepackage{adjustbox}
 \usepackage{wrapfig}
+\usepackage{float}
 \setlist{nosep, leftmargin=*}
 % all figures sit in the same folder as this file on Overleaf
 \graphicspath{{./}{../../results/figures/}}
@@ -63,7 +64,7 @@ TabCBM \citep{espinosazarlenga2023tabcbm}, which Professor Ying suggested in off
 
 \paragraph{Setup.} Each applicant comes with a payment history and a label saying whether they defaulted, and the model reads the history and outputs a probability of default. Gender and age are never inputs; we use them only as probe labels and to measure fairness. To turn scores into decisions, we deny the riskiest applicants at a rate equal to the training default rate. We build three models: (1) Taiwan, payment history only; (2) Home Credit, payment history only; and (3) Home Credit with \emph{rich inputs}, which adds 108 columns from the application form (occupation, employer type, income, family, external credit scores) and summaries of the applicant's other credit, still without gender or date of birth. The third is the closest to what a real lender would use.
 
-\paragraph{Model.} Our model is a small transformer in the style of TabFormer \citep{padhi2021tabular} and FT-Transformer \citep{gorishniy2021revisiting} (Figure~\ref{fig:arch}). Each payment record becomes one token (categorical fields are embedded, numeric fields pass through a linear layer), and a learned \texttt{[CLS]} token goes in front. The model has $L$ transformer layers (width 64, 4 heads; $L=2$ for Taiwan, $L=3$ for Home Credit). We write $h^{(\ell)} \in \mathbb{R}^{64}$ for the \emph{hidden state} of the \texttt{[CLS]} token at the output of layer $\ell$, which summarizes the applicant, and a two-layer MLP turns the last one into a default probability. For the rich-input model, the 108 extra columns pass through a small MLP and enter as one extra token. All probes and edits act on these \texttt{[CLS]} activations, never on the payment tokens.
+\paragraph{Model.} Our model is a small transformer in the style of TabFormer \citep{padhi2021tabular} and FT-Transformer \citep{gorishniy2021revisiting} (Figure~\ref{fig:arch}). Each payment record becomes one token (categorical fields are embedded, numeric fields pass through a linear layer), and a learned \texttt{[CLS]} token goes in front. After $L$ transformer layers (width 64, 4 heads; $L=2$ for Taiwan, $L=3$ for Home Credit), the \texttt{[CLS]} output is the model's summary of the applicant, which we call the \emph{summary vector} (the hidden state, or activations, of the \texttt{[CLS]} token at that layer), and a two-layer MLP turns it into a default probability. For the rich-input model, the 108 extra columns pass through a small MLP and enter as one extra token. All probes and edits act on the summary vector at the output of each layer.
 
 \begin{figure}[t]
 \centering
@@ -74,17 +75,17 @@ TabCBM \citep{espinosazarlenga2023tabcbm}, which Professor Ying suggested in off
 
 \paragraph{Reference models and baselines.} Next to each transformer we train three reference models with the same architecture, each with a known answer. The \emph{untrained copy} keeps the weights from before training; a probe can beat chance even on random weights, so this is the floor a probe has to beat. The \emph{ceiling} model is trained to predict gender itself. The \emph{leak control} is given gender as an input, so if our tools cannot find gender there, the tools are broken. For accuracy, the baselines are logistic regression, a random forest (200 trees) and gradient-boosted trees (300 rounds), trained on summary features of the same histories, such as average installment size and maximum days late. A gradient-boosted tree that predicts gender from those same features, the \emph{tree proxy}, shows how much the inputs give away before any transformer is involved.
 
-\paragraph{Training pipeline.} Each dataset is split once into 70\% training, 15\% validation and 15\% test applicants, stratified on the default label, and the split is fixed for every experiment. Models are trained with binary cross-entropy and AdamW (weight decay 0.01; learning rate $10^{-3}$ for Taiwan and $5 \times 10^{-4}$ for Home Credit), with early stopping on validation AUC, and each is trained with three seeds. Home Credit histories keep the 128 most recent payments, and those models were trained on one GPU on Yale's Bouchet cluster.
+\paragraph{Training pipeline.} Each dataset is split once into 70\% training, 15\% validation and 15\% test applicants, stratified on the default label, and the split is fixed for every experiment. Models are trained with binary cross-entropy and AdamW (weight decay 0.01; learning rate $10^{-3}$ for Taiwan and $5 \times 10^{-4}$ for Home Credit), with early stopping on validation AUC, and each is trained with three seeds. Home Credit histories keep the 128 most recent payments. All models were trained using one GPU.
 
-\paragraph{Probes.} Probes test whether gender is encoded in the model. A probe is a simple logistic regression that guesses gender from the hidden state $h^{(\ell)}$ alone \citep[p.~7]{ying2026mechinterp}. We fit one at every layer and report its test AUC with a bootstrapped confidence interval. We compare all of our results to three reference points. First, the untrained model shows how much gender random weights already carry, so it is the baseline the trained model must beat to show that it encodes gender. Second, the leaked model is already given gender, so the probe should find gender there easily, which shows the probe works. Third, the tree proxy, a tree model that predicts gender directly from the inputs, shows how much gender is in the raw inputs before any transformer is involved.
+\paragraph{Probes.} Probes test whether gender is encoded in the model. A probe is a simple logistic regression that guesses gender from the summary vector alone \citep[p.~7]{ying2026mechinterp}. We fit one at every layer and report its test AUC with a bootstrapped confidence interval. We compare all of our results to three different reference points. First, the untrained model shows how much gender random weights already carry, meaning it is the baseline that the trained model must beat to show that it encodes gender. Second, the leaked model is already given gender, so the probe should find gender there easily. Third, the tree proxy shows how much gender is in the raw inputs before using any kind of transformer.
 
-\paragraph{TCAV.} TCAV tests whether the model's predictions are sensitive to gender \citep[pp.~21--24]{ying2026expleval}. The concept activation vector (CAV) is the direction at right angles to the probe's boundary between women and men, and the TCAV score is the share of test applicants whose default score rises for a small step along it. We compare 30 gender CAVs with 30 CAVs fit on random labels.
+\paragraph{TCAV.} TCAV tests whether the model's predictions are sensitive to gender \citep[pp.~21--24]{ying2026expleval}. The concept activation vector (CAV) is the direction orthogonal to the probe's boundary between women and men, and the TCAV score is the share of test applicants whose default score rises for a small step along it. We compare 30 gender CAVs with 30 CAVs fit on random labels.
 
-\paragraph{Steering.} Steering tests whether changing the gender information inside the model changes its decisions: we edit the \texttt{[CLS]} activations at layer $\ell$ and let the rest of the model run on the edited vector \citep[pp.~28--30]{ying2026mechinterp}. We use the three kinds of intervention from the mechanistic interpretability lecture. \emph{Amplifying:} we push every applicant along the gender direction by $\alpha$ standard deviations ($-4 \le \alpha \le 4$), and we swap each applicant's gender component to the other group's average and count how many decisions flip. \emph{Blocking:} we train a sparse autoencoder \citep[pp.~16--27]{ying2026mechinterp} with 512 features on the \texttt{[CLS]} hidden states and switch off the 1, 5 or 20 features that best separate women from men. \emph{Removing:} we erase gender with LEACE.
+\paragraph{Steering.} Steering tests whether changing the gender information inside the model changes its decisions: we edit the summary vector and let the rest of the model run on the edited vector \citep[pp.~28--30]{ying2026mechinterp}. We use the three kinds of intervention from the mechanistic interpretability lecture. \emph{Amplifying:} we push every applicant along the gender direction by $\alpha$ standard deviations ($-4 \le \alpha \le 4$), and we swap each applicant's gender component to the other group's average and count how many decisions flip. \emph{Blocking:} we train a sparse autoencoder \citep[pp.~16--27]{ying2026mechinterp} with 512 features on the summary vectors and switch off the 1, 5 or 20 features that best separate women from men. \emph{Removing:} we erase gender with LEACE.
 
-\paragraph{Erasure.} Erasure tests whether the decisions become fairer once gender is removed, and what that costs in accuracy. LEACE edits the hidden state $h^{(\ell)}$ so that its average is the same for men and women, and the rest of the model runs on the edited vector. A \emph{label-conditional} version equalizes the averages separately among applicants who repaid and among those who defaulted, so that it keeps the part of the group difference explained by different default rates. As controls, we remove 20 random directions and run the same edit on the leak control. The formulas are in Appendix~\ref{app:method}.
+\paragraph{Erasure.} Erasure tests whether the decisions become fairer once gender is removed, and what that costs in accuracy. LEACE edits the summary vector so that its average is the same for men and women, and the rest of the model runs on the edited vector. A \emph{label-conditional} version equalizes the averages separately among applicants who repaid and among those who defaulted, so that it keeps the part of the group difference explained by different default rates. As controls, we remove 20 random directions and run the same edit on the leak control. The formulas are in Appendix~\ref{app:method}.
 
-\paragraph{Fairness metrics and fixes.} We use two metrics from the fairness lecture. The \emph{denial-rate gap} \citep[DPD;][p.~17]{ying2026fairness} is the difference between the share of men and of women who are denied. The \emph{equalized-odds gap} \citep[EOG;][pp.~18--19]{ying2026fairness} is the larger of two differences between men and women: in how often applicants who would have repaid are wrongly denied, and in how often defaulters are caught. We focus on the EOG because women default less often, so a fair model may deny them at a different rate as long as it makes mistakes at the same rate. Both come with a bootstrap interval and a permutation test \citep[pp.~46--51]{ying2026fairness}. We compare erasure with one standard fix from each stage of the pipeline: \emph{reweighting} the training data (pre-processing; \citealp{kamiran2012data}; \citealp[pp.~27--30]{ying2026fairness}), a \emph{fairness penalty} on the difference in average score between men and women within each label \citep[in-processing;][pp.~31--40]{ying2026fairness}, and separate \emph{group cutoffs} \citep[post-processing;][pp.~41--44]{ying2026fairness}, the only fix that needs gender at decision time (Appendix~\ref{app:method}).
+\paragraph{Fairness metrics and fixes.} We use two metrics from the fairness lecture. The \emph{denial-rate gap} \citep[DPD;][p.~17]{ying2026fairness} is the difference between the share of men and of women who are denied. The \emph{equalized-odds gap} \citep[EOG;][pp.~18--19]{ying2026fairness} is the larger of two differences between men and women: in how often applicants who would have repaid are wrongly denied, and in how often defaulters are caught. We focus on the EOG because women default less often, so a fair model may deny them at a different rate as long as it makes mistakes at the same rate. We compare erasure with one standard fix from each stage of the pipeline: \emph{reweighting} the training data (pre-processing; \citealp{kamiran2012data}; \citealp[pp.~27--30]{ying2026fairness}), a \emph{fairness penalty} on the difference in average score between men and women within each label \citep[in-processing;][pp.~31--40]{ying2026fairness}, and separate \emph{group cutoffs} \citep[post-processing;][pp.~41--44]{ying2026fairness}. Their exact forms are in Appendix~\ref{app:method}.
 
 \section{Experiments}
 \begin{wraptable}{r}{0.54\linewidth}
@@ -137,7 +138,7 @@ With rich inputs the picture changes. Training now makes gender clearly readable
 
 
 \subsection{Effect of gender on the decisions}
-\paragraph{TCAV.} With the probe's direction as the CAV, TCAV scores were significant against random CAVs but changed from one training seed to the next (0.78, 0.04 and 0.09 on the rich model). On Taiwan we found why: the probe's direction is almost at right angles to the direction the default score responds to (cosine $-0.006$), so a step along it barely moves the score and the sign of the sensitivity is noise. Using the difference between the average \texttt{[CLS]} activations of women and men as the CAV instead gives the same answer in all three seeds: TCAV scores of 0.00 to 0.11, so a step toward ``female'' lowers almost every applicant's default score, and the predicted default rate falls by 4 to 6 points.
+\paragraph{TCAV.} With the probe's direction as the CAV, TCAV scores were significant against random CAVs but changed from one training seed to the next (0.78, 0.04 and 0.09 on the rich model). On Taiwan we found why: the probe's direction is almost at right angles to the direction the default score responds to (cosine $-0.006$), so a step along it barely moves the score and the sign of the sensitivity is noise. Using the difference between the average summary vectors of women and men as the CAV instead gives the same answer in all three seeds: TCAV scores of 0.00 to 0.11, so a step toward ``female'' lowers almost every applicant's default score, and the predicted default rate falls by 4 to 6 points.
 
 \paragraph{Steering.} Pushing every applicant along the gender direction moves the predicted default rate of men and women together (from 0.68 at $\alpha = -4$ to 0.07 at $\alpha = +4$ on Taiwan), which is how a risk direction behaves. In every model, the direction that separates women from men nearly coincides with the one that separates repayers from defaulters (cosine $-0.72$ to $-0.92$, Table~\ref{tab:main}). Because women default less, the model cannot tell ``female'' apart from ``lower risk'' along that line. Swapping each applicant's gender component to the other group's average flips 1.8\% of decisions on the rich model, against 0.1\% for a random direction of the same length. Blocking with the sparse autoencoder did not work: no single feature carries gender, and switching off the top 20 leaves it just as readable (0.658 vs.\ 0.659).
 
@@ -179,9 +180,9 @@ Label-conditional LEACE & 0.745 & \textbf{0.011} [0.008, 0.039] & \citet{belrose
 We ran two extra tests. First, we retrained the rich model seven times, each time hiding one group of input fields (Appendix~\ref{app:fields}). Hiding the job fields (occupation, employer type, income type, employment length) lowers the EOG from 0.070 to 0.021 at a cost of only 0.003 AUC, a fifth of the cost of erasure. That model still encodes gender (0.674 vs.\ 0.603 untrained), since gender is spread over many fields, so a model can encode gender without treating the groups unfairly. Second, 21 Taiwan variants with widths from 32 to 256 and depths from 1 to 6 all reach a test AUC between 0.760 and 0.769, and every Taiwan finding holds for each of them (Appendix~\ref{app:sweep}).
 
 \section{Conclusion}
-A credit-history transformer that never sees gender does not rebuild it from payment histories alone. Once it is given realistic application inputs, it does, and its decisions then treat men and women, and younger and older applicants, significantly differently. Erasing gender inside the model reduces this in every seed but costs accuracy, and simpler fixes such as reweighting or leaving out the job fields work as well for less. For anyone auditing a lender's model, a probe that finds gender does not prove the model is unfair, and unequal outputs do not show where the unfairness comes from, so both should be read together, against controls with a known answer.
+In our experiments, small credit-history transformers that never see gender did not rebuild it from payment histories alone, on either dataset and for any of the 21 model sizes we tried. However, these are small models (two or three layers) trained on two public datasets, so this should not be read as a general claim about the much larger models lenders use. Once the model was given realistic application inputs, gender and age were rebuilt, and they did affect its behavior: the model's decisions treated men and women, and younger and older applicants, significantly differently. Erasing gender inside the model reduced this inequality but cost accuracy, while simpler methods such as reweighting the training data or leaving out the job fields worked just as well for a smaller cost. For anyone auditing a lender's model, a probe that finds a sensitive attribute does not prove the model is unfair, and unfair outputs do not reveal where the inequality comes from inside the model, so both must be analyzed together. Future work should test larger, pretrained models and other architectures on bigger datasets of raw transactions that are closer to what lenders would deploy, try nonlinear probes and erasure, and compare this after-the-fact audit with models that are interpretable by design, such as TabCBM \citep{espinosazarlenga2023tabcbm}.
 
-\paragraph{Limitations.} The field ablation and the comparison of fixes use one seed, and several intervals overlap. LEACE is linear, so a nonlinear probe can still read gender after erasure. Both datasets are public with one binary gender variable, and our models read payment records rather than raw card transactions. Next steps are more seeds, raw transactions and nonlinear erasure.
+\paragraph{Limitations.} Our models are small and trained on public datasets with one binary gender variable, and they read payment records rather than raw card transactions. The field ablation and the comparison of fixes use one seed, and several intervals overlap. LEACE is linear, so a nonlinear probe can still read gender after erasure.
 
 \paragraph{Reproducibility.} The code, all results and a README with the run order are at \url{https://github.com/SeanSalvador2/credit-transformer-fairness}. Two batch scripts rerun every experiment on one GPU, and one script rebuilds every table and figure in this report.
 
@@ -197,7 +198,7 @@ A credit-history transformer that never sees gender does not rebuild it from pay
 
 \section{Method details}
 \label{app:method}
-Let $h$ be the \texttt{[CLS]} hidden state at the edited layer, $\mu_1$ and $\mu_0$ its averages for women and men, $\Delta = \mu_1 - \mu_0$, $\bar h$ the overall average and $\Sigma$ the covariance, all computed on training applicants. LEACE replaces $h$ by
+Let $h$ be the summary vector at the edited layer, $\mu_1$ and $\mu_0$ its averages for women and men, $\Delta = \mu_1 - \mu_0$, $\bar h$ the overall average and $\Sigma$ the covariance, all computed on training applicants. LEACE replaces $h$ by
 \begin{equation}
   h' = h - \big(u^\top (h - \bar h)\big)\Delta, \qquad u = \Sigma^{-1}\Delta / (\Delta^\top \Sigma^{-1} \Delta).
 \end{equation}
@@ -205,7 +206,7 @@ The label-conditional version applies the same construction to the two within-la
 
 \section{Project process}
 \label{app:process}
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{diagram_process.pdf}
 \caption{The order in which the project was carried out, what each stage found, and the tools that did not help.}
@@ -214,13 +215,13 @@ The label-conditional version applies the same construction to the two within-la
 
 \section{Full tables}
 \label{app:tables}
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.7\linewidth]{compare_gender_probe.png}
 \caption{Gender probe AUC on the trained model, its untrained copy, a tree on the raw inputs, and the leak control that is given gender. Only the rich-input model encodes gender beyond its untrained copy.}
 \label{fig:compare}
 \end{figure}
-\begin{table}[h]
+\begin{table}[H]
 \caption{Probe AUC at the best layer with all references.}
 \label{tab:probes}
 \centering
@@ -228,15 +229,15 @@ The label-conditional version applies the same construction to the two within-la
 \input{tables/probes}
 \end{adjustbox}
 \end{table}
-\begin{table}[h]
-\caption{Removing a gender direction from the \texttt{[CLS]} hidden state at the last layer. DPD: denial-rate gap. Flips: share of decisions that change. Re-probe: a fresh probe on the edited activations.}
+\begin{table}[H]
+\caption{Removing a gender direction from the last-layer summary vector. DPD: denial-rate gap. Flips: share of decisions that change. Re-probe: a fresh probe on the edited activations.}
 \label{tab:removal}
 \centering
 \begin{adjustbox}{max width=\linewidth}
 \input{tables/removal}
 \end{adjustbox}
 \end{table}
-\begin{table}[h]
+\begin{table}[H]
 \caption{Stability across training seeds (gender, last layer).}
 \label{tab:seeds}
 \centering
@@ -244,7 +245,7 @@ The label-conditional version applies the same construction to the two within-la
 \input{tables/seeds}
 \end{adjustbox}
 \end{table}
-\begin{table}[h]
+\begin{table}[H]
 \caption{All fixes compared (gender). $^\dagger$ needs gender at decision time.}
 \label{tab:tradeoff}
 \centering
@@ -255,7 +256,7 @@ The label-conditional version applies the same construction to the two within-la
 
 \section{Field ablation}
 \label{app:fields}
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{hc_rich_field_ablation.png}
 \caption{Field ablation on the rich-input model (one seed per variant): default AUC, how readable gender is, and the equalized-odds gap before and after erasure. Hiding the job fields removes most of the gender disparity at almost no cost.}
@@ -264,7 +265,7 @@ The label-conditional version applies the same construction to the two within-la
 
 \section{Architecture sweep on Taiwan}
 \label{app:sweep}
-\begin{table}[h]
+\begin{table}[H]
 \caption{One seed per variant. ``Cosine'' is between the gender and default directions at the last layer. The last three rows add credit limit, education and marital status as one extra token.}
 \label{tab:sweep}
 \centering
@@ -272,7 +273,7 @@ The label-conditional version applies the same construction to the two within-la
 \input{tables/sweep}
 \end{adjustbox}
 \end{table}
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{taiwan_sweep.png}
 \caption{Taiwan sweep. Left: test AUC against model size. Middle: gender probe on the trained model against its untrained copy. Right: AUC lost to LEACE against the alignment cosine.}
