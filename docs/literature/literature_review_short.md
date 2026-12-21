@@ -2,7 +2,7 @@
 
 Project: a small transformer reads credit payment histories and never sees gender. We ask three things. Is gender encoded inside it? Does it use that to predict default? What does removing it cost?
 
-Full version: `literature_review_full.md` (same folder) and the Claude Doc at https://claude.ai/artifact/Mt5YGmnKkonpmBo9QkBcN7. Citations: `references.bib`.
+Full version: `literature_review_full.md` (same folder). Citations: `references.bib`.
 
 ## 1. The one-paragraph answer
 
