@@ -68,7 +68,7 @@ data/raw/
 `.gitignore` already excludes data, checkpoints, and `kaggle.json`. Commit after each phase so you can always get back to a working version.
 
 ## Notes added Dec 14
-- **Outage:** a Bouchet banner on Dec 14 says about half the compute nodes are down, with a fix expected around Dec 16. Taiwan (notebooks 02, 03, 05, 06) needs no GPU and runs in about 15 minutes on a CPU node. See "Bouchet outage" in `PLAN.md` for the Home Credit fallbacks.
+- **No GPU?** Taiwan (notebooks 02, 03, 05, 06) needs no GPU and runs in about 15 minutes on a CPU node.
 - **New package:** `scipy` (for the TCAV t-test). `pip install -r requirements.txt` picks it up.
 - **Home Credit notebooks (04, then 03/05/06 with `DATASET = "hc"`):** ask for 1 GPU and 32 GB RAM.
 
@@ -137,7 +137,8 @@ The job asks for 6 hours. If `sbatch` rejects that, check the partition's limit 
 fields make the model encode gender) and then rebuilds the report tables. About 1.5 to 2.5 hours on one GPU.
 
 ```bash
-cd /nfs/roberts/project/cpsc4710/cpsc4710_ss5327/credit-transformer-fairness
+# from your clone of the repo
+cd credit-transformer-fairness
 git pull
 mkdir -p logs
 # inside a Jupyter GPU session (8 cores x 8 GB):

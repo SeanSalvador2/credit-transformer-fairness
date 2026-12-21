@@ -17,8 +17,5 @@ jupyter
 ipykernel
 tqdm
 
-# integrated gradients for the stretch goal (Lecture 4)
-captum>=0.7
-
 # Home Credit download
 kaggle

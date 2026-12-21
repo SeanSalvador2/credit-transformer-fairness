@@ -1,5 +1,7 @@
 # Project walkthrough
 
+*Snapshot from Dec 16, before the report was finished. Section 19 lists what was left at that point; all of it has since been done, and the final report is `docs/report/report.pdf`.*
+
 *What we asked, what we built, what we tried and why, and what came out. Slide version: `walkthrough.pdf` in this folder.*
 
 ## 0. Do credit-history transformers rebuild gender?
@@ -214,7 +216,7 @@ Everything is in the GitHub repo (credit-transformer-fairness) and in your Bouch
 | If you want... | Open |
 |---|---|
 | All numbers with a plain reading of each | RESULTS.md (sections 5-11 main results, 12 sweep, 13 field ablation) |
-| Why each design choice was made | DECISIONS.md, PLAN.md |
+| Why each design choice was made | DECISIONS.md (old plan: docs/archive/PLAN_dec14.md) |
 | The paper draft | docs/report/report.tex (tables in docs/report/tables/) |
 | Every plot | results/figures/ (named dataset_attribute_what.png) |
 | Related work | docs/literature/literature_review_short.md |

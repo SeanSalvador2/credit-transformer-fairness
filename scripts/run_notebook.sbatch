@@ -4,7 +4,7 @@
 #
 # From the project root:
 #   mkdir -p logs
-#   sbatch scripts/run_notebook.sbatch notebooks/02_transformer.ipynb
+#   sbatch scripts/run_notebook.sbatch notebooks/04_transformer_home_credit.ipynb
 #
 # The executed notebook is saved next to the original as <name>_executed.ipynb.
 # Partition/GPU names are from the YCRC Bouchet docs (Nov 2026). Course allocations may need an --account line.

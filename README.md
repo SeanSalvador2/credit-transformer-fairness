@@ -39,11 +39,12 @@ Raw data is not in the repo (size and Kaggle terms). `scripts/download_data.sh` 
    ```bash
    mkdir -p logs
    sbatch scripts/run_all.sbatch          # or: nohup bash scripts/run_all.sbatch > logs/run_all.out 2>&1 &
-   sbatch scripts/run_extras.sbatch       # field ablation, about 30 minutes
+   sbatch scripts/run_extras.sbatch       # field ablation (7 retrains), about 1.5 to 2.5 hours
    cat logs/progress.log                  # progress; finished steps are skipped on a rerun
    ```
    `run_all` executes notebooks 04 (both input sets), 02, then 03, 05 and 06 for every model and attribute, and saves each executed notebook with its outputs to `notebooks/executed/`.
-5. **Tables and figures for the report:** `python scripts/make_report_assets.py` (rebuilds `docs/report/tables/` and the comparison figures from `results/`).
+5. **Architecture sweep (optional, CPU is enough):** `python scripts/sweep_taiwan.py` (21 Taiwan variants, writes `results/taiwan_sweep.csv`).
+6. **Tables and figures for the report:** `python scripts/make_report_assets.py` (rebuilds `docs/report/tables/` and the comparison figures from `results/`). The two diagrams come from `python scripts/diagrams/architecture.py` and `python scripts/diagrams/process.py`.
 
 Fixed for the whole project: `SEED = 42` (plus seeds 43 and 44 for repeats), the saved splits in `data/processed/*_splits.csv`, and `MAX_LEN = 128`.
 
@@ -61,6 +62,9 @@ To run a single notebook by hand, open it in Jupyter and set the variables in it
 | `scripts/rich_field_ablation.py` | retrains the rich model with one group of input fields hidden at a time |
 | `scripts/sweep_taiwan.py` | 21 architecture variants on Taiwan |
 | `scripts/make_report_assets.py` | report tables and comparison figures |
+| `scripts/diagrams/architecture.py`, `scripts/diagrams/process.py` | the model diagram and the project-process diagram in the report |
+| `scripts/run_all.sbatch`, `scripts/run_extras.sbatch` | Slurm jobs that run everything above unattended (see `SETUP.md`) |
+| `scripts/run_notebook.sbatch`, `scripts/setup_env.sh`, `scripts/download_data.sh` | run one notebook as a job; create the conda environment; download the data |
 | `src/model.py`, `src/interp.py`, `src/utils.py` | the transformer; probes and LEACE; metrics, bootstrap and data loading |
 
 Each notebook explains what a step does and how to read its output before the code.
@@ -68,8 +72,10 @@ Each notebook explains what a step does and how to read its output before the co
 ## Outputs
 - `results/*.csv`: every number, named `<dataset>_<attribute>_<what>.csv` (dataset is `taiwan`, `hc` or `hc_rich`)
 - `results/figures/*.png`: every plot, same naming
-- `notebooks/executed/`: notebooks with their outputs
+- `notebooks/executed/`: notebooks with their outputs, from the Bouchet run (index in its `README.md`)
 - `RESULTS.md`: all results with a plain reading of each; `DECISIONS.md`: why each design choice was made
 - `docs/report/`: the report (`report.pdf`, source `report.tex`; `report_long.tex` is a longer draft with more detail)
 - `docs/walkthrough/`: slides that walk through the whole project
 - `docs/literature/`: literature review
+- `docs/proposal/`: the original proposal
+- `docs/archive/`: older planning files, kept for the record
